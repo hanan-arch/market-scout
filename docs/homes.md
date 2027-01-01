@@ -153,7 +153,7 @@ inbox/homes/2027-01-04/loopnet.html   saved results page
 inbox/homes/2027-01-04/crexi.json     saved results
 ```
 
-LoopNet and Crexi rows can also arrive in the inbox `listings.csv` (see "Your own list"), written by a private collector
+Rows from other sources can also arrive in the inbox `listings.csv` (see "Your own list"), written by a private collector
 that you run yourself. That path is the normal list reader. The part that is untested is reading their site exports:
 the LoopNet and Crexi readers match the invented samples in this repo and have **not been tested on a real export**.
 Expect to adjust field names; each site is one file.
