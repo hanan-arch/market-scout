@@ -62,7 +62,7 @@
   <span class="sorter"><label for="sort">Sort by</label><select id="sort"></select></span>
   <form method="post" action="{{ url_for('download_buildings') }}" id="csv">
     <input type="hidden" name="data" value="{{ data }}"><input type="hidden" name="keys">
-    <button>Download CSV</button>
+    <button id="some">Download CSV</button> <button id="every">All {{ rows | length }} as CSV</button>
   </form>
 </div>
 
@@ -94,6 +94,7 @@
 </tr>
 {% endfor %}
 </tbody></table></div>
+<div class="actions" id="pages"><button type="button" id="back">Previous</button><span class="mute" id="page"></span><button type="button" id="next">Next</button></div>
 <div class="empty" id="nothing" hidden><b>No building matches</b><p>Loosen a filter, or choose "All" under Verdict to include the ones we would pass on.</p></div>
 
 <script>
@@ -115,11 +116,28 @@ function matches(row) {
     && d.address.toLowerCase().includes(field("street").value.trim().toLowerCase());
 }
 
+const size = 50;
+let page = 0;
+const found = () => [...body.rows].filter(matches);      // in the order on the screen
+
+function show() {
+  const hit = found(), pages = Math.max(1, Math.ceil(hit.length / size));
+  page = Math.max(0, Math.min(page, pages - 1));
+  const here = new Set(hit.slice(page * size, (page + 1) * size));
+  for (const row of rows) row.hidden = !here.has(row);
+  field("count").textContent = `${hit.length} of ${rows.length} buildings`
+    + (field("verdict").value === "good" ? ", Pass hidden" : "");
+  field("some").textContent = `Download CSV (${hit.length})`;
+  field("page").textContent = `Page ${page + 1} of ${pages}`;
+  field("pages").hidden = pages < 2;
+  field("back").disabled = page === 0;
+  field("next").disabled = page === pages - 1;
+  field("nothing").hidden = hit.length > 0;
+}
+
 function filter() {
-  let shown = 0;
-  for (const row of rows) { row.hidden = !matches(row); shown += !row.hidden; }
-  field("count").textContent = `${shown} of ${rows.length} buildings`;
-  field("nothing").hidden = shown > 0;
+  page = 0;
+  show();
   for (const line of document.querySelectorAll("[data-pick]")) {
     const picked = line.dataset.pick === field("town").value;
     line.classList.toggle("picked", picked);
@@ -137,6 +155,8 @@ function sort(head, down) {
     return (typeof x === "string" ? x.localeCompare(y, undefined, {numeric: true}) : x - y) * (down ? -1 : 1);
   });
   body.append(...sorted);
+  page = 0;
+  show();
   heads.forEach(h => h.removeAttribute("aria-sort"));
   head.setAttribute("aria-sort", down ? "descending" : "ascending");
 }
@@ -151,7 +171,7 @@ field("sort").value = "";
 field("sort").addEventListener("change", () => {
   const [name, down] = field("sort").value.split(" ");
   if (name) sort(heads.find(h => h.dataset.sort === name), !!down);
-  else { body.append(...rows); heads.forEach(h => h.removeAttribute("aria-sort")); }
+  else { body.append(...rows); heads.forEach(h => h.removeAttribute("aria-sort")); filter(); }
 });
 
 field("filters").addEventListener("input", filter);
@@ -162,8 +182,11 @@ for (const line of document.querySelectorAll("[data-pick]"))
     filter();
   });
 
-field("csv").addEventListener("submit", () => {
-  field("csv").elements.keys.value = [...body.rows].filter(row => !row.hidden).map(row => row.dataset.key).join(" ");
+field("back").addEventListener("click", () => { page -= 1; show(); });
+field("next").addEventListener("click", () => { page += 1; show(); });
+field("csv").addEventListener("submit", event => {
+  const wanted = event.submitter && event.submitter.id === "every" ? [...body.rows] : found();
+  field("csv").elements.keys.value = wanted.map(row => row.dataset.key).join(" ");
 });
 
 body.addEventListener("change", async event => {

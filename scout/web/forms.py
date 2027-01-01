@@ -95,6 +95,13 @@ ORDERED_PAIRS = [      # the first may not be larger than the second
 ]
 
 
+
+def without(sections, prefixes):
+    """The form minus the fields nobody here needs. A group left empty goes too."""
+    kept = [(title, [f for f in fields if not f.path.startswith(prefixes)]) for title, fields in sections]
+    return [(title, fields) for title, fields in kept if fields]
+
+
 def get(values, path):
     for key in path.split("."):
         values = (values or {}).get(key)

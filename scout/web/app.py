@@ -117,7 +117,7 @@ def create_app(output="output", configs=settings.CONFIGS, decided_file=DECIDED, 
 
     @app.get("/")
     def home():
-        return render_template("web/home.html", cards=[card(key) for key in PROJECTS])
+        return redirect(url_for("tool", project="homes"))
 
     @app.get("/<any(homes, cars, rates):project>")
     def tool(project):
@@ -149,6 +149,8 @@ def create_app(output="output", configs=settings.CONFIGS, decided_file=DECIDED, 
         # a car file may leave settings out, so show the defaults the program would use
         values = vars(criteria.load(path)) if project == "cars" else settings.read(path)
         sections, errors = forms.FORMS[project], {}
+        if project == "homes" and not os.environ.get(PROJECTS[project]["needs"]):
+            sections = forms.without(sections, ("cities", "rentcast."))     # only the listing service reads these
         shown = {f.path: forms.to_text(f, forms.get(values, f.path)) for _, fields in sections for f in fields}
         if request.method == "POST":
             car = values.get("make"), values.get("model")
@@ -169,7 +171,7 @@ def create_app(output="output", configs=settings.CONFIGS, decided_file=DECIDED, 
         name = re.sub(r"[^a-z0-9]+", "_", f"{make} {model}".lower()).strip("_")
         if not make or not model or not name:
             flash("Give both a make and a model.", "error")
-            return redirect(url_for("home"))
+            return redirect(url_for("project_settings", project="cars"))
         if name not in config_files("cars"):
             settings.write(configs / "cars" / f"{name}.yml", {
                 "name": f"{make} {model}", "make": make, "model": model, "exclude": [], "max_monthly": None,

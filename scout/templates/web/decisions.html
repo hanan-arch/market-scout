@@ -16,7 +16,7 @@
   <button class="main">Save</button>
 </form>
 {% endfor %}</div>
-{% else %}<div class="empty"><b>No buildings to decide on yet</b><p>Run the real estate project once, then its top buildings show up here.</p><a class="button main" href="{{ url_for('home') }}">Go to Overview</a></div>{% endif %}
+{% else %}<div class="empty"><b>No buildings to decide on yet</b><p>Run the real estate project once, then its top buildings show up here.</p><a class="button main" href="{{ url_for('tool', project='homes') }}">Go to Top deals</a></div>{% endif %}
 {% if decided %}<h2>Already decided</h2>
 <div class="box list">
 {% for row in decided %}

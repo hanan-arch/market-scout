@@ -2,8 +2,8 @@
 {% block title %}{{ wanted.name }} deals{% endblock %}
 {% block section %}cars{% endblock %}
 {% block body %}
-<h1>{% if alerts %}{{ alerts | length }} new {{ wanted.name }} deal{{ "s" if alerts | length != 1 }}{% else %}Nothing new for the {{ wanted.name }}{% endif %}</h1>
-<p class="mute">Checked {{ now.strftime("%B %d, %Y at %H:%M UTC") }}, posts since {{ since }}. Looking for {{ "%.2f" | format(wanted.max_effective_pct) }}% of MSRP a month or less{% if wanted.max_monthly %}, up to {{ wanted.max_monthly | money }} all-in{% endif %}.{% if sample %} <span class="pill warn">Sample posts are made up</span>{% endif %}</p>
+<h1>Car leases</h1>
+<p class="mute"><b>{% if alerts %}{{ alerts | length }} new {{ wanted.name }} deal{{ "s" if alerts | length != 1 }}{% else %}Nothing new for the {{ wanted.name }}{% endif %}.</b> Checked {{ now.strftime("%B %d, %Y at %H:%M UTC") }}, posts since {{ since }}. Looking for {{ "%.2f" | format(wanted.max_effective_pct) }}% of MSRP a month or less{% if wanted.max_monthly %}, up to {{ wanted.max_monthly | money }} all-in{% endif %}.{% if sample %} <span class="pill warn">Sample posts are made up</span>{% endif %}</p>
 {% if gap %}<div class="note"><b>Coverage gap:</b> {{ gap }}.</div>{% endif %}
 {% if not alerts %}<div class="empty"><b>No new deal to call about</b><p>Anything read and left out is listed below with the reason. A wider limit on the settings page would show more.</p></div>{% endif %}
 {% for a in alerts %}

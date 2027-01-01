@@ -2,7 +2,7 @@
 {% block title %}Deal brief {{ run_date }}{% endblock %}
 {% block section %}homes{% endblock %}
 {% block body %}
-<h1>{{ headline }}</h1>
+<h1>Top deals</h1>
 <p class="mute">{{ run_date.strftime("%A, %B %d, %Y") }}. Small multifamily, {{ box.min_units }} to {{ box.max_units }} units.{% if sample %} <span class="pill warn">Sample data: these buildings are made up</span>{% endif %}</p>
 {% if gaps %}<div class="note"><b>Not everything was read.</b> {{ gaps | join("; ") }}</div>{% endif %}
 <div class="stats">
@@ -11,11 +11,12 @@
 <div><b>{{ changes | length }}</b><span>price changes</span></div>
 <div><b>{{ counts["Low offer"] }}</b><span>worth a low offer</span></div>
 </div>
-<nav class="jump" aria-label="On this page"><a href="#top">Top {{ top | length }}</a>{% if changes %}<a href="#moves">Price changes</a>{% endif %}<a href="#analysis">Full analysis</a></nav>
 <h2 id="top">Top {{ top | length }}</h2>
-{% if top %}<ol class="deals box">
+<p class="mute">Open a building for its numbers, checks and what to ask.</p>
+{% macro status(check) %}<span class="status-{{ check.status }}">{{ {"pass": "Pass", "warn": "Watch", "fail": "Fail", "unknown": "Not checked"}[check.status] }}</span>{% endmacro %}
 {% for d in top %}
-<li><a class="deal" href="#deal-{{ d.deal_rank }}">
+<details class="memo" id="deal-{{ d.deal_rank }}">
+<summary class="deal">
 <span class="rank">{{ d.deal_rank }}</span>
 <span class="who"><b>{{ d.address }}, {{ d.city }}</b><span>{{ d.units }} units, {{ d.minutes_to_midtown }} min to Midtown, {{ d.listed_on_sites }}{% if d.is_rent_controlled %}, rent controlled{% endif %}{% if d.rent_is_assumed %}, rent assumed{% endif %}{% if d.price_cut_pct > 0 %}, cut {{ d.price_cut_pct | percent }}{% endif %}</span>{% if story.upside_warning(d) %}<span class="status-warn">{{ story.upside_warning(d) }}</span>{% endif %}</span>
 <span class="verdict pill {{ d.verdict }}">{{ d.verdict }}</span>
@@ -24,29 +25,9 @@
 <span class="fig max"><small>Our max</small>{{ d.max_offer | money }}<small>open at {{ d.opening_offer | money }}</small></span>
 <span class="fig"><small>Cash flow / mo</small>{{ d.cash_flow_at_max | money }}<small>{{ d.cash_flow_at_current_rate | money }} today</small></span>
 </span>
-</a></li>
-{% endfor %}
-</ol>
-{% else %}<div class="empty"><b>Every building here already has a decision</b><p>See the list below, or widen the buy box on the settings page.</p></div>{% endif %}
-<p class="small mute" style="margin-top:10px">Cash flow is at our max, after the mortgage. The "today" figure uses {{ rate | percent(2) }}, the latest 30-year survey rate plus an investor margin{% if sample_rates %} (sample rates){% endif %}.</p>
-{% macro status(check) %}<span class="status-{{ check.status }}">{{ {"pass": "Pass", "warn": "Watch", "fail": "Fail", "unknown": "Not checked"}[check.status] }}</span>{% endmacro %}
-{% if decided %}<h2>Already decided</h2>
-<div class="scroll"><table><tr><th>Building</th><th>Decision</th><th>Note</th></tr>
-{% for d in decided %}<tr><td>{{ d.address }}, {{ d.city }}</td><td>{{ d.decision }}</td><td>{{ d.decision_note }}</td></tr>{% endfor %}
-</table></div>{% endif %}
-<h2 id="moves">Sellers who moved since the last run</h2>
-{% if changes %}<div class="scroll"><table>
-<tr><th>Building</th><th>Verdict</th><th class="n">Was</th><th class="n">Now</th><th class="n">Change</th></tr>
-{% for c in changes %}<tr><td>{{ c.address }}, {{ c.city }}</td><td><span class="pill {{ c.verdict }}">{{ c.verdict }}</span></td><td class="n">{{ c.previous_price | money }}</td><td class="n">{{ c.new_price | money }}</td><td class="n">{{ c.change_pct | percent }}</td></tr>{% endfor %}
-</table></div>{% else %}<div class="empty"><b>No price changes</b><p>Nobody moved their price since the last run.</p></div>{% endif %}
-<h2 id="analysis">Full analysis</h2>
-<p class="mute">Open a building to see every check, the cases behind the offer, and what to ask.</p>
-{% for d in top %}
-<details class="memo" id="deal-{{ d.deal_rank }}">
-<summary><b>{{ d.deal_rank }}. {{ d.address }}, {{ d.city }}</b><span class="pill {{ d.verdict }}">{{ d.verdict }}</span>
-<span class="small mute">{{ d.checks_passed }} of {{ checks[d.property_key] | length }} checks passed, confidence in the data: {{ d.confidence }}</span></summary>
+</summary>
+<p class="small mute">{{ d.checks_passed }} of {{ checks[d.property_key] | length }} checks passed, confidence in the data: {{ d.confidence }}</p>
 <p class="deal-summary">{{ story.summary(d, facts.get(d.property_key, {})) }}</p>
-<div class="prices"><div>Asking<b>{{ d.asking_price | money }}</b></div><div>Our max<b>{{ d.max_offer | money }}</b></div><div>Open at<b>{{ d.opening_offer | money }}</b></div></div>
 {% if story.upside_warning(d) %}<p class="note"><b>{{ story.upside_warning(d) }}.</b> No rent is posted, and our max counts on raising it. Ask for the rent roll first.</p>{% endif %}
 {% if d.verdict != d.verdict_on_numbers %}<p class="note">On the numbers alone this is "{{ d.verdict_on_numbers }}". A failed check holds it at "{{ d.verdict }}".</p>{% endif %}
 {% if d.link %}<p><a href="{{ d.link }}" target="_blank" rel="noopener noreferrer">See the listing</a></p>{% elif sample %}<p class="small mute">Made-up building, so there is no listing to open.</p>{% endif %}
@@ -99,7 +80,18 @@
 <p class="draft">{{ story.draft(d) }}</p>
 </details>
 </details>
+{% else %}<div class="empty"><b>Every building here already has a decision</b><p>See the list below, or widen the buy box on the settings page.</p></div>
 {% endfor %}
+<p class="small mute" style="margin-top:10px">Cash flow is at our max, after the mortgage. The "today" figure uses {{ rate | percent(2) }}, the latest 30-year survey rate plus an investor margin{% if sample_rates %} (sample rates){% endif %}.</p>
+{% if decided %}<h2>Already decided</h2>
+<div class="scroll"><table><tr><th>Building</th><th>Decision</th><th>Note</th></tr>
+{% for d in decided %}<tr><td>{{ d.address }}, {{ d.city }}</td><td>{{ d.decision }}</td><td>{{ d.decision_note }}</td></tr>{% endfor %}
+</table></div>{% endif %}
+<h2 id="moves">Sellers who moved since the last run</h2>
+{% if changes %}<div class="scroll"><table>
+<tr><th>Building</th><th>Verdict</th><th class="n">Was</th><th class="n">Now</th><th class="n">Change</th></tr>
+{% for c in changes %}<tr><td>{{ c.address }}, {{ c.city }}</td><td><span class="pill {{ c.verdict }}">{{ c.verdict }}</span></td><td class="n">{{ c.previous_price | money }}</td><td class="n">{{ c.new_price | money }}</td><td class="n">{{ c.change_pct | percent }}</td></tr>{% endfor %}
+</table></div>{% else %}<div class="empty"><b>No price changes</b><p>Nobody moved their price since the last run.</p></div>{% endif %}
 <p class="small mute" style="margin-top:28px">Screening estimates, not investment advice.</p>
 <script>
 /* a link to a building opens its fold */

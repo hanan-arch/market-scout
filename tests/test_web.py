@@ -59,7 +59,8 @@ def test_changing_the_car_is_saved(web, configs):
     ({"buy_box.min_units": "99"}, "Use a number from 2 to 8"),
     ({"buy_box.min_price": "3,000,000"}, "Lowest price is larger"),
     ({"cities": ""}, "cannot be blank")])
-def test_a_bad_value_is_explained_and_nothing_is_saved(web, configs, change, message):
+def test_a_bad_value_is_explained_and_nothing_is_saved(web, configs, change, message, monkeypatch):
+    monkeypatch.setenv("RENTCAST_API_KEY", "key")
     path = configs / "homes" / "buy_box.yml"
     before = path.read_text()
     reply = web.post("/settings/homes/buy_box", data={**filled_in(web, "/settings/homes/buy_box"), **change}, headers=HERE)
@@ -92,9 +93,9 @@ def test_a_failed_run_shows_the_reason(web, monkeypatch):
     assert "RENTCAST_API_KEY is missing." in reply.text
 
 
-def test_home_never_shows_a_key(web, monkeypatch):
+def test_no_page_shows_a_key(configs, tmp_path, monkeypatch):
     monkeypatch.setenv("RENTCAST_API_KEY", "secret-value")
-    page = web.get("/").text
+    page = create_app(tmp_path / "output", configs, inbox=tmp_path / "inbox" / "homes").test_client().get("/homes").text
     assert "secret-value" not in page and "Ready for real data" in page
     assert "_API_KEY" not in page and "SCOUT_" not in page
 
@@ -117,11 +118,11 @@ def test_saved_listings_can_run_without_a_key(tmp_path, monkeypatch):
     monkeypatch.delenv("RENTCAST_API_KEY", raising=False)
     inbox = tmp_path / "inbox"
     client = create_app(tmp_path / "output", inbox=inbox).test_client()
-    assert "Run saved listings" not in client.get("/").text
+    assert "Run saved listings" not in client.get("/homes").text
     assert client.post("/run/homes/buy_box", data={"data": "saved"}, headers=HERE).status_code == 400
 
     (inbox / "2026-12-30").mkdir(parents=True)
-    assert "Run saved listings" in client.get("/").text
+    assert "Run saved listings" in client.get("/homes").text
     ran = []
 
     def fake(command, **_):
@@ -160,7 +161,7 @@ def test_a_private_lease_feed_can_run_and_no_page_names_a_variable(tmp_path, mon
     for name in ("RENTCAST_API_KEY", "SCOUT_CARS_FEED"):
         monkeypatch.delenv(name, raising=False)
     client = create_app(tmp_path / "output", inbox=tmp_path / "inbox" / "homes").test_client()
-    for address in ("/", "/cars", "/homes"):
+    for address in ("/cars", "/homes"):
         page = client.get(address).text
         assert "RENTCAST" not in page and "SCOUT_" not in page and "How to connect one" in page
     assert client.get("/help/cars").status_code == 200
@@ -243,3 +244,10 @@ def test_each_group_has_its_own_settings(web):
     cars = web.get("/settings/cars").text
     assert "Mercedes GLE 350" in cars and "Weekly report" not in cars
     assert "Your loan" in web.get("/settings/rates").text
+
+
+def test_listing_service_settings_show_only_with_its_key(web, monkeypatch):
+    monkeypatch.delenv("RENTCAST_API_KEY", raising=False)
+    assert "Listing requests" not in web.get("/settings/homes/buy_box").text
+    monkeypatch.setenv("RENTCAST_API_KEY", "key")
+    assert "Listing requests" in web.get("/settings/homes/buy_box").text
