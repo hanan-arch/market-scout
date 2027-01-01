@@ -3,7 +3,7 @@
 {% block section %}rates{% endblock %}
 {% block body %}
 <h1>Mortgage rates</h1>
-<p class="mute">Week ending {{ latest[0].week_ending.strftime("%B %d, %Y") }}.{% if sample %} <span class="pill warn">Sample data, not real rates</span> Run without --sample for the real series.{% endif %}</p>
+<p class="mute">Week ending {{ latest[0].week_ending.strftime("%B %d, %Y") }}.{% if sample %} <span class="pill warn">Sample data, not real rates</span>{% endif %}</p>
 {% if stale %}
 <p class="note"><b>Old data.</b> {{ stale }}</p>
 {% endif %}
