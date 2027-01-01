@@ -26,7 +26,7 @@ flowchart LR
   py --> raw --> dbt --> out --> msg
 ```
 
-More detail: [how it is built](docs/architecture.md) and [how to work on it](docs/development.md).
+More detail: [how it is built](docs/architecture.md), [the dbt project](docs/dbt.md) and [how to work on it](docs/development.md).
 
 ## The three projects
 

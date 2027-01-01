@@ -1,0 +1,20 @@
+version: 2
+models:
+  - name: int_homes__daily_prices
+    description: >
+      One row per building per day. The same building on two sites becomes one, at the lower asking price.
+  - name: int_homes__current_listings
+    description: >
+      Buildings still on the market on the latest day, with the best facts from any site.
+  - name: int_homes__income
+    description: >
+      Rent in and costs out: net operating income at today's rents and at market rents.
+  - name: int_homes__offers
+    description: >
+      The most we can pay, solved backwards from the return we need.
+  - name: int_homes__returns
+    description: >
+      What each building earns at the asking price and at our maximum, and what happens when things go wrong.
+  - name: int_homes__five_years
+    description: >
+      Buy, hold five years, sell, compared with the same cash in an index fund.

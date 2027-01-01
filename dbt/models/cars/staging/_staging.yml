@@ -1,0 +1,8 @@
+version: 2
+models:
+  - name: stg_cars__offers
+    description: Every lease offer read, with its all-in monthly cost. The skipped ones too.
+    columns:
+      - name: verdict
+        data_tests:
+          - accepted_values: {arguments: {values: [standout, match, look, skip]}}

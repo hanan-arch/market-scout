@@ -15,7 +15,7 @@ test:
 lint:
 	python -m ruff check .
 docs:
-	SCOUT_DB=$(CURDIR)/output/demo.duckdb dbt docs generate --project-dir dbt --profiles-dir dbt
-	SCOUT_DB=$(CURDIR)/output/demo.duckdb dbt docs serve --project-dir dbt --profiles-dir dbt
+	SCOUT_DB="$(CURDIR)/output/demo.duckdb" dbt docs generate --project-dir dbt --profiles-dir dbt
+	SCOUT_DB="$(CURDIR)/output/demo.duckdb" dbt docs serve --project-dir dbt --profiles-dir dbt
 clean:
 	rm -rf output dbt/target dbt/logs *.duckdb

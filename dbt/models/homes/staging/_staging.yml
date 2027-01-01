@@ -1,0 +1,14 @@
+version: 2
+models:
+  - name: stg_homes__listings
+    description: >
+      One row per listing, per site, per day. Light cleaning only.
+  - name: stg_homes__public_records
+    description: >
+      One row per building: what the public records say. source is empty when we asked and found nothing.
+  - name: stg_homes__decisions
+    description: >
+      What was decided about a building. The last line in the file wins.
+  - name: stg_homes__hand_checks
+    description: >
+      What a person looked up, one row per building and check. The last line in the file wins.

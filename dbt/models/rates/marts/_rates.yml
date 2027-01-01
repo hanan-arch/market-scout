@@ -21,6 +21,8 @@ models:
     description: The 30-year rate as 10-year Treasury yield plus spread, and what moved over 1, 4, 13 and 52 weeks.
   - name: rates_lending
     description: Net share of banks tightening standards for apartment building loans, per quarter.
+  - name: rates_indicators
+    description: The newest value of each market and housing number, and how it moved in a year.
 
 unit_tests:
   - name: payment_matches_a_bank_calculator

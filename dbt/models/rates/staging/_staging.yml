@@ -1,0 +1,8 @@
+version: 2
+models:
+  - name: stg_rates__weekly
+    description: >
+      Weekly mortgage rates. survey_week is the Monday of the week, so surveys published on different days compare.
+  - name: stg_rates__context
+    description: >
+      The 10-year Treasury, the Fed lending survey, and market and housing numbers.
