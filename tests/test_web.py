@@ -236,3 +236,10 @@ def test_the_download_has_the_shown_rows_in_order_and_no_formulas(table):
     assert first["Address"] == "'=HYPERLINK(1) Rd" and first["Our max"] == ""
     assert (second["Address"], second["Cash flow a month"], second["Decision"]) == ("1 A St", "-120", "watch")
     assert second["Below asking %"] == "14.3"
+
+
+def test_each_group_has_its_own_settings(web):
+    assert web.get("/settings/homes").location == "/settings/homes/buy_box"
+    cars = web.get("/settings/cars").text
+    assert "Mercedes GLE 350" in cars and "Weekly report" not in cars
+    assert "Your loan" in web.get("/settings/rates").text

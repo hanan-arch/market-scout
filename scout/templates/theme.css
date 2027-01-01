@@ -33,6 +33,7 @@ body{padding-left:200px}
 .brand{padding:0 10px}
 .tabs{flex-direction:column;margin:0;gap:2px;overflow:visible}
 .tabs a{min-height:34px}
+.tabs .of{display:none}   /* the heading above already says which group */
 /* a heading names the group and cannot be clicked: small, grey, under a line */
 .tabs .group{display:block;margin:10px 0 2px;padding:10px 10px 0;border-top:1px solid var(--line);font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);cursor:default}}
 

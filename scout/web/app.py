@@ -134,7 +134,14 @@ def create_app(output="output", configs=settings.CONFIGS, decided_file=DECIDED, 
 
     @app.get("/settings")
     def all_settings():
-        return render_template("web/settings_index.html", cards=[card(key) for key in PROJECTS])
+        return render_template("web/settings_index.html", cards=[card(key) for key in PROJECTS], only=None)
+
+    @app.get("/settings/<any(homes, cars, rates):project>")
+    def project_settings(project):
+        """The settings of one group in the menu. Real estate has one file, so it opens straight away."""
+        if project == "homes":
+            return redirect(url_for("edit", project=project, name="buy_box"))
+        return render_template("web/settings_index.html", cards=[card(project)], only=project)
 
     @app.route("/settings/<project>/<name>", methods=["GET", "POST"])
     def edit(project, name):
@@ -152,9 +159,9 @@ def create_app(output="output", configs=settings.CONFIGS, decided_file=DECIDED, 
                 settings.write(path, values)
                 flash("Saved. The next run uses these settings.")
                 return redirect(url_for("edit", project=project, name=name))
-        return render_template("web/settings.html", project=PROJECTS[project], sections=sections, shown=shown,
-                               errors=errors, heading=values.get("name", PROJECTS[project]["title"])
-                               ), 422 if errors else 200
+        heading = values.get("name", PROJECTS[project]["title"])
+        return render_template("web/settings.html", key=project, project=PROJECTS[project], sections=sections,
+                               shown=shown, errors=errors, heading=heading), 422 if errors else 200
 
     @app.post("/cars/new")
     def add_car():

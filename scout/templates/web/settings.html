@@ -1,6 +1,6 @@
 {% extends "web/layout.html" %}
 {% block title %}{{ heading }} settings{% endblock %}
-{% block section %}settings{% endblock %}
+{% block section %}settings-{{ key }}{% endblock %}
 {% block page %}
 <h1>{{ heading }}</h1>
 <p class="mute">{{ project.asks }}</p>
@@ -16,6 +16,6 @@
 {% if f.path in errors %}<p class="error" id="{{ f.path }}-help">{{ errors[f.path] }}</p>{% elif f.help %}<p class="hint" id="{{ f.path }}-help">{{ f.help }}</p>{% endif %}</div>
 {% endfor %}</div></fieldset>
 {% endfor %}
-<div class="save"><button class="main">Save settings</button><a href="{{ url_for('all_settings') }}">All settings</a></div>
+<div class="save"><button class="main">Save settings</button>{% if key != "homes" %}<a href="{{ url_for('project_settings', project=key) }}">Back to {{ project.title | lower }} settings</a>{% endif %}</div>
 </form>
 {% endblock %}

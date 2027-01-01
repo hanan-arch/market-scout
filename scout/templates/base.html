@@ -25,10 +25,9 @@
 {% if platform | default(false) %}
 {% set menu = [
   ("", [("home", "/", "Overview")]),
-  ("Real estate", [("homes", "/homes", "Top deals"), ("buildings", "/buildings", "All buildings"), ("decisions", "/decisions", "Decisions")]),
-  ("Cars", [("cars", "/cars", "Car leases")]),
-  ("Money", [("rates", "/rates", "Mortgage rates")]),
-  ("Setup", [("settings", "/settings", "Settings")])] %}
+  ("Real estate", [("homes", "/homes", "Top deals"), ("buildings", "/buildings", "All buildings"), ("decisions", "/decisions", "Decisions"), ("settings-homes", "/settings/homes", "Settings")]),
+  ("Cars", [("cars", "/cars", "Car leases"), ("settings-cars", "/settings/cars", "Settings")]),
+  ("Money", [("rates", "/rates", "Mortgage rates"), ("settings-rates", "/settings/rates", "Settings")])] %}
 {% else %}
 <a href="/" id="overview" hidden>Overview</a>
 {% set menu = [
@@ -39,7 +38,7 @@
 {% for group, links in menu %}
 {% if group %}<span class="group">{{ group }}</span>{% endif %}
 {% for key, href, label in links %}
-<a href="{{ href }}"{% if here == key %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icons[key] }}"/></svg>{{ label }}</a>
+<a href="{{ href }}"{% if here == key %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icons[key.split('-')[0]] }}"/></svg>{% if label == "Settings" %}<span class="of">{{ group }}&nbsp;</span>{% endif %}{{ label }}</a>
 {% endfor %}
 {% endfor %}
 </div>
