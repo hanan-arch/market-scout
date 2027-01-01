@@ -12,7 +12,7 @@
 <div><b>{{ counts["Low offer"] }}</b><span>worth a low offer</span></div>
 </div>
 <h2 id="top">Top {{ top | length }}</h2>
-<p class="mute">Our max is the most we can pay and still meet your return targets. <b>Pursue</b>: our max is {{ pursue | percent(0) }} of asking or more. <b>Low offer</b>: {{ low_offer | percent(0) }} or more, or a key check failed. Open a building for the detail.</p>
+<p class="mute">Our max is the most we can pay and still meet your return targets. <b>Pursue</b>: our max is {{ pursue | percent(0) }} of asking or more. <b>Low offer</b>: {{ low_offer | percent(0) }} or more, or a key check failed or the rent is a guess. Open a building for the detail.</p>
 {% macro status(check) %}<span class="status-{{ check.status }}">{{ {"pass": "Pass", "warn": "Watch", "fail": "Fail", "unknown": "Not checked"}[check.status] }}</span>{% endmacro %}
 {% for d in top %}
 <details class="memo" id="deal-{{ d.deal_rank }}" data-address="{{ d.address }}" data-city="{{ d.city }}">
@@ -29,7 +29,7 @@
 <p class="small mute">{{ d.checks_passed }} of {{ checks[d.property_key] | length }} checks passed, confidence in the data: {{ d.confidence }}</p>
 <p class="deal-summary">{{ story.summary(d, facts.get(d.property_key, {})) }}</p>
 {% if story.upside_warning(d) %}<p class="note"><b>{{ story.upside_warning(d) }}.</b> No rent is posted, and our max counts on raising it. Ask for the rent roll first.</p>{% endif %}
-{% if d.verdict != d.verdict_on_numbers %}<p class="note">On the numbers alone this is "{{ d.verdict_on_numbers }}". A failed check holds it at "{{ d.verdict }}".</p>{% endif %}
+{% if d.verdict != d.verdict_on_numbers %}<p class="note">On the numbers alone this is "{{ d.verdict_on_numbers }}". {% if d.rent_is_assumed %}The rent is a guess, so it stays at "{{ d.verdict }}" until you type the real one.{% else %}A failed check holds it at "{{ d.verdict }}".{% endif %}</p>{% endif %}
 {% if d.link %}<p><a href="{{ d.link }}" target="_blank" rel="noopener noreferrer">See the listing</a></p>{% elif sample %}<p class="small mute">Made-up building, so there is no listing to open.</p>{% endif %}
 <div class="two">
 <div class="side for"><h3>For</h3><ul>{% for point in story.speaks_for(d) %}<li>{{ point }}</li>{% else %}<li>Nothing stands out</li>{% endfor %}</ul></div>

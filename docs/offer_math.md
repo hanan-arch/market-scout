@@ -30,6 +30,7 @@ no price at all.
 **4b. Sold prices.** When we know what similar buildings sold for, the max is never more than 10% above that.
 
 **5. Verdict.** 715,000 / 800,000 = 89% of asking. At 85% or more we pursue. At 70% or more we make a low offer.
+If the rent is a guess, or a key check failed, the most it can be is a low offer.
 Below that we pass. Some failed checks, such as rent control or an old listing, hold a building at "Low offer" whatever the numbers say.
 
 **6. Against an index fund.** Each building is also run for five years: income in, mortgage and costs out, then sold with a

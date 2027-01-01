@@ -11,7 +11,7 @@ models:
       - name: verdict
         description: >
           Pursue (our max is 85%+ of asking), Low offer (70%+), otherwise Pass.
-          A failed check that caps the verdict turns Pursue into Low offer.
+          A failed check that caps the verdict, or a rent we had to assume, turns Pursue into Low offer.
         data_tests:
           - not_null
           - accepted_values: {arguments: {values: [Pursue, Low offer, Pass]}}

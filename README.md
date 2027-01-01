@@ -9,6 +9,41 @@ what is worth your time, and why.
 | Lease your next car | the car, your monthly limit and states | each deal that fits, its true monthly cost and what to ask before you call |
 | Know where your mortgage stands | the day, amount and rate of your loan | what you pay, what you still owe and what refinancing would change |
 
+## What each tool connects to
+
+The hard part is getting good data, so that comes first. An **AI agent does the collecting** and this project does the
+checking and the math. They meet at one file.
+
+```mermaid
+flowchart LR
+  subgraph homes["Real estate"]
+    h1["Redfin, LoopNet, Crexi<br/>public records: NYC and New Jersey"] --> h2["daily AI agent<br/>private"] --> h3["listings.csv"]
+  end
+  subgraph cars["Car leases"]
+    c1["lease forum posts"] --> c2["AI watcher<br/>private"] --> c3["lease_feed.json"]
+  end
+  subgraph money["Mortgage"]
+    m1["FRED, the Federal Reserve's<br/>public data"]
+  end
+  h3 --> py["Python loads"]
+  c3 --> py
+  m1 --> py
+  py --> db[("DuckDB")] --> dbt["dbt models<br/>and tests"] --> out["app, email, Slack"]
+```
+
+| Tool | Where the agent looks | Why that is worth it |
+|---|---|---|
+| Real estate | Redfin, LoopNet and Crexi, then each building's history, taxes, flood zone, nearby rents and sold prices, plus city and state records | Many 5 to 8 unit buildings are only on the commercial sites, and one site alone misses price cuts and violations |
+| Car leases | What brokers and members post in a lease forum | Those offers are often not in any dealer ad |
+| Mortgage | Nothing to collect: this project calls FRED itself, no key | Weekly rates, Treasury yields and housing numbers |
+
+**What is in this repo and what is not.** The agents are my own Claude routines and stay private. The real estate one
+reads in a browser and stops at a sign-in page or a captcha. **This project does not scrape websites.** It reads the files above, invented
+sample files, the RentCast API with a free key, or an RSS feed you have permission to read. To build your own collector,
+start from [prompts/](prompts/README.md), and check each site's terms first, because many ban automated reading.
+
+## What it looks like
+
 ![Top deals](docs/homes_brief.png)
 
 Open any building for the full analysis: income and every expense, cash needed, returns, the 18 checks and three cases.
@@ -23,25 +58,6 @@ Open any building for the full analysis: income and every expense, cash needed, 
 
 ![Mortgage rates](docs/rates.png)
 
-## Where the data comes from
-
-**This project does not scrape websites.** It reads data you are allowed to have, checks it and does the math.
-
-| Project | Out of the box | For your own real data |
-|---|---|---|
-| Mortgage rates | live from FRED, the Federal Reserve's public data, no key | nothing to set up |
-| Real estate | invented sample buildings | a `listings.csv` file you save, or the RentCast API with a free key |
-| Car leases | invented sample posts | a `lease_feed.json` file, or a forum RSS feed you have permission to read |
-
-The two files are written by a **collector you run yourself**, which is not part of this repo. It can be you with a
-spreadsheet, or an AI agent on a daily schedule that opens pages in a browser and writes the file. [prompts/](prompts/README.md)
-has ready prompts for that. Many sites ban automated reading, so check their terms first.
-
-```
-your collector  ->  inbox/*.csv or *.json  ->  Python loads  ->  DuckDB  ->  dbt models and tests  ->  pages and reports
-FRED API        --------------------------->  Python loads
-```
-
 ## How it tells you
 
 Open the app on your computer to see the results. It can also **send them to you** by email or Slack: add
@@ -52,25 +68,6 @@ See [schedule and messages](docs/schedule.md).
 
 Python collects. [dbt](https://www.getdbt.com/) on [DuckDB](https://duckdb.org/) models and tests. A small Flask app on your
 own computer shows the results and edits the settings. No server and no cloud account.
-
-```mermaid
-flowchart LR
-  subgraph in["Sources"]
-    api["RentCast API<br/>FRED CSV<br/>forum RSS<br/>public records"]
-    files["files you save, or your<br/>own collector writes"]
-  end
-  py["Python<br/>collect and check"]
-  raw[("DuckDB<br/>raw tables")]
-  dbt["dbt<br/>staging, intermediate, marts<br/>with tests"]
-  out["HTML report"]
-  msg["Slack, email or<br/>Mac notification<br/>(off by default)"]
-  cfg["YAML settings<br/>and web page"]
-
-  api --> py
-  files --> py
-  cfg --> py
-  py --> raw --> dbt --> out --> msg
-```
 
 More detail: [how it is built](docs/architecture.md), [the dbt project](docs/dbt.md) and [how to work on it](docs/development.md).
 

@@ -257,7 +257,8 @@ def test_two_weekly_runs_show_the_price_cut_and_the_gaps(tmp_path, clock, monkey
     config = settings.read(settings.CONFIGS / "homes" / "buy_box.yml")
     config["assumptions"]["target_cap_rate"] = 0.065       # the dbt unit tests must still pass
     settings.write(tmp_path / "box.yml", config)
-    # Jersey City controls rents from 5 units up, so a 3-unit building can rate "Pursue".
+    # Jersey City controls rents from 5 units up, so on the numbers a 3-unit building can rate "Pursue".
+    # RentCast sends no rent, so the rent is a guess and the verdict stops at "Low offer".
     cheap, dear = listing(1, "Jersey City", price=560_000, bedrooms=9), listing(2, "Elizabeth", price=1_900_000)
     api = FakeRentCast({"Jersey City": [cheap], "Elizabeth": [dear]},
                        {cheap["formattedAddress"]: record(3), dear["formattedAddress"]: record(3)},
@@ -272,9 +273,9 @@ def test_two_weekly_runs_show_the_price_cut_and_the_gaps(tmp_path, clock, monkey
     assert first["sample"] is False and api.calls.count("Newark") == 1
     with warehouse.connect() as con:
         assert con.execute("select distinct loaded_from from rates_weekly").fetchall() == [("fred",)]
-    assert first["message"].headline == "1 deal worth an offer"
+    assert first["message"].headline == "Nothing worth full price"
     top = first["message"].sections[0].cards[0]
-    assert (top.title, top.tag, top.figures[0]) == ("1. 1 Example Ave, Jersey City", "Pursue", ("Asking", "$560,000"))
+    assert (top.title, top.tag, top.figures[0]) == ("1. 1 Example Ave, Jersey City", "Low offer", ("Asking", "$560,000"))
 
     clock.forward(days=7)
     cheap["price"] = 532_000

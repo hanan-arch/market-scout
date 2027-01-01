@@ -34,7 +34,9 @@ verdicts as (
 capped as (
     select
         *,
-        case when is_capped and verdict_on_numbers = 'Pursue' then 'Low offer' else verdict_on_numbers end as verdict
+        -- a guessed rent is not enough to pursue on, and neither is a failed check
+        case when (is_capped or rent_is_assumed) and verdict_on_numbers = 'Pursue' then 'Low offer'
+             else verdict_on_numbers end as verdict
     from verdicts
 )
 

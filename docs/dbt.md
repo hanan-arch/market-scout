@@ -161,6 +161,7 @@ Each is a query that returns the rows that break a rule, so passing means no row
 | `homes_every_building_gets_every_check` | all 18 checks exist for every building |
 | `homes_every_city_has_assumptions` | no town is missing from the seed and silently dropped |
 | `homes_a_capped_building_is_never_pursue` | a failed capping check really does stop "Pursue" |
+| `homes_a_guessed_rent_is_never_pursue` | a building with an assumed rent is never "Pursue" |
 | `cars_effective_cost_is_reproducible` | SQL and Python get the same all-in monthly cost |
 | `rates_one_row_per_week` | one row per series and week |
 
