@@ -1,0 +1,30 @@
+city,state,minutes_to_midtown,rent_control_min_units,rent_control_built_before,rent_resets_when_empty,rent_after_work,records,tax_rate,rent_0br,rent_1br,rent_2br,rent_3br,rent_4br
+Jersey City,NJ,40,5,,false,Only on an empty unit: rent may rise $1.55 a month per $100 of documented work,nj,0.018,1500,1700,2000,2500,2850
+Union City,NJ,25,3,,false,"No increase for renovating, even on an empty unit",nj,0.018,1400,1700,1950,2600,2950
+Newark,NJ,40,1,,false,"Empty unit only, after spending 12 months of its rent, with city approval: about 10%",nj,0.018,1250,1550,1850,2100,2650
+Elizabeth,NJ,35,3,,false,Up to 20% whenever a tenant leaves on their own,nj,0.018,1300,1650,1800,2150,2750
+North Bergen,NJ,30,1,,false,"Empty unit only, approval first, once in 3 years: up to 20%",nj,0.018,1500,1800,2200,2500,3300
+East Orange,NJ,35,4,,true,Market rent when a tenant leaves and the unit passes inspection,nj,0.018,1250,1500,1900,2100,2650
+Yonkers,NY,35,6,1974,false,,,0.02,1500,1800,2250,2600,2750
+New Rochelle,NY,40,6,1974,false,,,0.02,1700,2100,2700,3150,3500
+Bridgeport,CT,85,,,false,,,0.025,1200,1450,1700,2150,2600
+Bayonne,NJ,45,5,,true,,nj,0.018,1400,1650,2000,2450,2850
+West New York,NJ,25,1,,false,"No increase for renovating, even on an empty unit",nj,0.018,1750,2000,2550,3100,4000
+Weehawken,NJ,25,1,,false,The board may allow up to 15% for work on an empty unit,nj,0.018,1850,2100,2850,2900,3350
+Guttenberg,NJ,30,2,,false,,nj,0.018,1750,2000,2550,3100,4000
+Harrison,NJ,40,,,false,,nj,0.018,1950,2200,2600,3100,3550
+Kearny,NJ,40,,,false,,nj,0.018,1950,2200,2600,3100,3550
+Rahway,NJ,40,,,false,,nj,0.018,1600,1800,2200,2800,3200
+Linden,NJ,40,4,,false,Up to 25% whenever a tenant leaves on their own,nj,0.018,1600,1800,2500,2950,3500
+Orange,NJ,35,4,,true,,nj,0.018,1550,1750,1950,1950,2500
+Bloomfield,NJ,45,6,,true,,nj,0.018,1600,1800,2450,2800,3200
+Passaic,NJ,45,2,,true,,nj,0.018,1550,1750,2050,2600,3000
+Clifton,NJ,45,4,,true,,nj,0.018,1600,1800,2350,2600,3000
+Mount Vernon,NY,35,6,1974,false,,,0.02,1600,1800,2400,3200,3700
+Stamford,CT,55,,,false,,,0.025,1950,2200,2950,3500,4000
+Norwalk,CT,65,,,false,,,0.025,1950,2200,2850,3800,4500
+Bushwick,NY,35,6,1974,false,,nyc,0.011,2100,2400,2800,3350,3650
+Ridgewood,NY,35,6,1974,false,,nyc,0.011,2100,2400,3000,3500,4100
+Mott Haven,NY,20,6,1974,false,,nyc,0.011,1950,2200,2800,2850,3300
+Parkchester,NY,35,6,1974,false,,nyc,0.011,1750,2000,2400,3600,4150
+St. George,NY,50,6,1974,false,,nyc,0.011,1900,2150,2800,3000,3450

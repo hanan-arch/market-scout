@@ -1,0 +1,86 @@
+version: 2
+models:
+  - name: rates_weekly
+    description: Weekly mortgage rates with trend and 52-week range.
+    columns:
+      - name: week_ending
+        data_tests: [not_null]
+      - name: rate_pct
+        data_tests: [not_null]
+      - name: change_1w
+        description: Change in points since the week before. Empty if that week is missing.
+      - name: change_1y
+        description: Change in points since the same survey week 52 weeks ago. Empty if that week is missing.
+      - name: low_52w
+        description: Lowest rate in the last 52 weeks by date, this week included.
+      - name: high_52w
+        description: Highest rate in the last 52 weeks by date, this week included.
+  - name: rates_payment_impact
+    description: Monthly payment by loan size, now and before, and interest over the whole loan.
+  - name: rates_spread
+    description: The 30-year rate as 10-year Treasury yield plus spread, and what moved over 1, 4, 13 and 52 weeks.
+  - name: rates_lending
+    description: Net share of banks tightening standards for apartment building loans, per quarter.
+
+unit_tests:
+  - name: payment_matches_a_bank_calculator
+    description: 300,000 at 6% for 30 years is 1,799 a month on any mortgage calculator.
+    model: rates_payment_impact
+    overrides: {vars: {loan_amounts: [300000, 500000, 750000]}}   # settings must not change this test
+    given:
+      - input: ref('rates_weekly')
+        rows:
+          - {series: MORTGAGE30US, week_ending: 2026-01-01, rate_pct: 6.0, change_1y: -1.0, is_latest: true}
+    expect:
+      rows:
+        - {loan_amount: 300000, monthly_payment: 1799, monthly_payment_year_ago: 1996}
+        - {loan_amount: 500000, monthly_payment: 2998, monthly_payment_year_ago: 3327}
+        - {loan_amount: 750000, monthly_payment: 4497, monthly_payment_year_ago: 4990}
+
+  - name: changes_look_back_by_date_not_by_row
+    description: >
+      The week of January 1 is missing and last year's survey came out on a Wednesday. Counting rows would
+      compare with the wrong weeks. The 9.0 is 52 weeks old, so it is outside the 52-week range.
+    model: rates_weekly
+    given:
+      - input: ref('stg_rates__weekly')
+        rows:
+          - {series: MORTGAGE30US, week_ending: 2025-01-08, survey_week: 2025-01-06, rate_pct: 9.0}
+          - {series: MORTGAGE30US, week_ending: 2025-01-16, survey_week: 2025-01-13, rate_pct: 6.9}
+          - {series: MORTGAGE30US, week_ending: 2025-12-24, survey_week: 2025-12-22, rate_pct: 6.2}
+          - {series: MORTGAGE30US, week_ending: 2026-01-08, survey_week: 2026-01-05, rate_pct: 6.0}
+          - {series: MORTGAGE30US, week_ending: 2026-01-15, survey_week: 2026-01-12, rate_pct: 6.1}
+    expect:
+      rows:
+        - {week_ending: 2025-01-08, change_1w: null, change_1y: null, avg_4w: 9.0, low_52w: 9.0, high_52w: 9.0, is_latest: false}
+        - {week_ending: 2025-01-16, change_1w: -2.1, change_1y: null, avg_4w: 7.95, low_52w: 6.9, high_52w: 9.0, is_latest: false}
+        - {week_ending: 2025-12-24, change_1w: null, change_1y: null, avg_4w: 6.2, low_52w: 6.2, high_52w: 9.0, is_latest: false}
+        - {week_ending: 2026-01-08, change_1w: null, change_1y: -3.0, avg_4w: 6.1, low_52w: 6.0, high_52w: 6.9, is_latest: false}
+        - {week_ending: 2026-01-15, change_1w: 0.1, change_1y: -0.8, avg_4w: 6.1, low_52w: 6.0, high_52w: 6.2, is_latest: true}
+
+  - name: the_two_parts_of_a_move_add_up
+    description: >
+      The survey published January 8 covers January 1 to 7, so the Treasury average uses those days only.
+      The rate rose 0.5: 0.3 came from Treasuries and 0.2 from a wider spread.
+    model: rates_spread
+    given:
+      - input: ref('stg_rates__weekly')
+        rows:
+          - {series: MORTGAGE30US, week_ending: 2026-01-01, survey_week: 2025-12-29, rate_pct: 6.0}
+          - {series: MORTGAGE30US, week_ending: 2026-01-08, survey_week: 2026-01-05, rate_pct: 6.5}
+      - input: ref('stg_rates__context')
+        rows:
+          - {series: DGS10, observed_on: 2025-12-26, value: 4.0}
+          - {series: DGS10, observed_on: 2026-01-02, value: 4.2}
+          - {series: DGS10, observed_on: 2026-01-07, value: 4.4}
+          - {series: DGS10, observed_on: 2026-01-08, value: 9.0}
+    expect:
+      rows:
+        - {week_ending: 2026-01-01, weeks: 1, treasury_pct: 4.0, spread: 2.0, rate_change: null, treasury_change: null, spread_change: null, is_latest: false}
+        - {week_ending: 2026-01-01, weeks: 4, treasury_pct: 4.0, spread: 2.0, rate_change: null, treasury_change: null, spread_change: null, is_latest: false}
+        - {week_ending: 2026-01-01, weeks: 13, treasury_pct: 4.0, spread: 2.0, rate_change: null, treasury_change: null, spread_change: null, is_latest: false}
+        - {week_ending: 2026-01-01, weeks: 52, treasury_pct: 4.0, spread: 2.0, rate_change: null, treasury_change: null, spread_change: null, is_latest: false}
+        - {week_ending: 2026-01-08, weeks: 1, treasury_pct: 4.3, spread: 2.2, rate_change: 0.5, treasury_change: 0.3, spread_change: 0.2, is_latest: true}
+        - {week_ending: 2026-01-08, weeks: 4, treasury_pct: 4.3, spread: 2.2, rate_change: null, treasury_change: null, spread_change: null, is_latest: true}
+        - {week_ending: 2026-01-08, weeks: 13, treasury_pct: 4.3, spread: 2.2, rate_change: null, treasury_change: null, spread_change: null, is_latest: true}
+        - {week_ending: 2026-01-08, weeks: 52, treasury_pct: 4.3, spread: 2.2, rate_change: null, treasury_change: null, spread_change: null, is_latest: true}

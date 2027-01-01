@@ -1,0 +1,60 @@
+PROPERTY TYPE,ADDRESS,CITY,PRICE,BEDS,MLS#,UNITS,ANNUAL TAX,MONTHLY RENT,LISTED ON,URL
+Multi-Family,76 Demo Ter,East Orange,1106000,12,10000,6,23993,12330.0,2026-12-19,https://example.com/listing/10000
+Multi-Family,52 Sample St,Bayonne,1529900,12,10001,6,22561,11960.0,2026-10-17,https://example.com/listing/10001
+Multi-Family,63 Demo Ter,East Orange,504000,4,10002,2,10069,,2026-08-31,https://example.com/listing/10002
+Multi-Family,898 Placeholder Rd,Elizabeth,409900,6,10003,2,5449,,2026-12-06,https://example.com/listing/10003
+Multi-Family,350 Placeholder Rd,Union City,985000,15,10004,5,18879,,2026-11-23,https://example.com/listing/10004
+Multi-Family,357 Example Ave,New Rochelle,839000,6,10005,,13243,,2026-11-21,https://example.com/listing/10005
+Multi-Family,6 Sample St,New Rochelle,1454900,12,10007,6,24255,,2026-09-09,https://example.com/listing/10007
+Multi-Family,630 Fictional Pl,East Orange,655000,8,10009,4,13628,,2026-12-13,https://example.com/listing/10009
+Multi-Family,273 Fictional Pl,Union City,474000,6,10010,2,7452,4730.0,2026-10-19,https://example.com/listing/10010
+Multi-Family,932 Sample St,Union City,709900,8,10011,4,13437,,2026-11-29,https://example.com/listing/10011
+Multi-Family,206 Demo Ter,Elizabeth,1335000,10,10012,5,17242,8600.0,2026-09-30,https://example.com/listing/10012
+Multi-Family,894 Sample St,Union City,784900,6,10016,3,11791,6150.0,2026-10-19,https://example.com/listing/10016
+Multi-Family,432 Demo Ter,New Rochelle,1325000,8,10017,4,23804,,2026-12-04,https://example.com/listing/10017
+Multi-Family,545 Demo Ter,Union City,687000,8,10018,4,14035,8370.0,2026-09-20,https://example.com/listing/10018
+Multi-Family,711 Placeholder Rd,Bayonne,2070000,16,10019,8,30088,,2026-10-22,https://example.com/listing/10019
+Multi-Family,722 Example Ave,East Orange,435000,4,10022,2,8733,,2026-09-01,https://example.com/listing/10022
+Multi-Family,87 Demo Ter,North Bergen,1744900,12,10024,6,21253,,2026-10-18,https://example.com/listing/10024
+Multi-Family,53 Sample St,Elizabeth,1794900,12,10025,6,27373,,2026-10-31,https://example.com/listing/10025
+Multi-Family,205 Sample St,North Bergen,1389900,8,10027,4,22316,,2026-10-08,https://example.com/listing/10027
+Multi-Family,615 Sample St,Yonkers,1849900,18,10028,6,34701,,2026-11-24,https://example.com/listing/10028
+Multi-Family,189 Example Ave,Jersey City,1719900,16,10029,8,24882,,2026-10-24,https://example.com/listing/10029
+Multi-Family,956 Demo Ter,North Bergen,634000,6,10033,2,7789,,2026-09-15,https://example.com/listing/10033
+Multi-Family,934 Placeholder Rd,New Rochelle,834900,6,10034,3,14259,,2026-11-25,https://example.com/listing/10034
+Multi-Family,103 Sample St,New Rochelle,514000,6,10035,2,8455,,2026-09-20,https://example.com/listing/10035
+Multi-Family,462 Placeholder Rd,New Rochelle,584000,4,10036,2,8797,,2026-12-09,https://example.com/listing/10036
+Multi-Family,238 Fictional Pl,Bridgeport,424900,6,10037,3,10285,7090.0,2026-09-25,https://example.com/listing/10037
+Multi-Family,124 Sample St,Jersey City,659900,9,10038,3,8449,,2026-11-08,https://example.com/listing/10038
+Multi-Family,856 Placeholder Rd,North Bergen,1243000,18,10039,6,22161,11320.0,2026-11-10,https://example.com/listing/10039
+Multi-Family,572 Fictional Pl,North Bergen,679900,6,10041,3,8569,5540.0,2026-11-29,https://example.com/listing/10041
+Multi-Family,130 Demo Ter,Jersey City,764900,9,10043,3,11920,,2026-11-26,https://example.com/listing/10043
+Multi-Family,603 Fictional Pl,Jersey City,445000,4,10044,2,6080,,2026-10-29,https://example.com/listing/10044
+Multi-Family,309 Demo Ter,Yonkers,855000,12,10046,4,15518,9010.0,2026-10-30,https://example.com/listing/10046
+Multi-Family,723 Placeholder Rd,Bridgeport,314900,4,10047,2,6743,,2026-11-25,https://example.com/listing/10047
+Multi-Family,4 Example Ave,East Orange,1720000,16,10051,8,30073,,2026-09-21,https://example.com/listing/10051
+Multi-Family,383 Demo Ter,Yonkers,630000,4,10052,2,11440,,2026-11-05,https://example.com/listing/10052
+Multi-Family,201 Example Ave,New Rochelle,754900,6,10053,2,11854,4740.0,2026-09-27,https://example.com/listing/10053
+Multi-Family,26 Sample St,Bayonne,1507000,12,10054,6,22739,,2026-11-25,https://example.com/listing/10054
+Multi-Family,243 Placeholder Rd,North Bergen,1454000,10,10055,5,21708,,2026-11-07,https://example.com/listing/10055
+Multi-Family,75 Placeholder Rd,Bridgeport,720000,9,10056,3,15754,6150.0,2026-11-28,https://example.com/listing/10056
+Multi-Family,800 Placeholder Rd,Bridgeport,1230000,12,10057,6,28715,11270.0,2026-12-04,https://example.com/listing/10057
+Multi-Family,521 Demo Ter,East Orange,380000,4,10058,2,7941,4050.0,2026-09-05,https://example.com/listing/10058
+Multi-Family,849 Demo Ter,North Bergen,370000,4,10059,2,6149,,2026-11-24,https://example.com/listing/10059
+Multi-Family,565 Sample St,Union City,685000,9,10061,3,12976,,2026-11-21,https://example.com/listing/10061
+Multi-Family,661 Sample St,Jersey City,1899900,12,10062,6,30448,10220.0,2026-09-13,https://example.com/listing/10062
+Multi-Family,827 Fictional Pl,Newark,459000,4,10063,2,6097,,2026-11-13,https://example.com/listing/10063
+Multi-Family,851 Fictional Pl,Elizabeth,995000,8,10065,4,13696,9430.0,2026-12-08,https://example.com/listing/10065
+Multi-Family,635 Fictional Pl,New Rochelle,675000,6,10067,3,11012,,2026-12-05,https://example.com/listing/10067
+Multi-Family,960 Placeholder Rd,Jersey City,459000,6,10071,2,6529,,2026-09-20,https://example.com/listing/10071
+Multi-Family,260 Demo Ter,Bridgeport,625000,9,10072,3,17297,,2026-11-10,https://example.com/listing/10072
+Multi-Family,137 Fictional Pl,Yonkers,770000,6,10074,3,15920,5210.0,2026-10-22,https://example.com/listing/10074
+Multi-Family,139 Example Ave,Elizabeth,840000,6,10075,3,12046,,2026-10-03,https://example.com/listing/10075
+Multi-Family,456 Demo Ter,Bridgeport,1179000,18,10076,6,31540,13990.0,2026-11-06,https://example.com/listing/10076
+Multi-Family,765 Fictional Pl,New Rochelle,839900,8,10078,4,14863,,2026-11-28,https://example.com/listing/10078
+Multi-Family,711 Example Ave,Newark,635000,12,10082,4,7185,9200.0,2026-09-14,https://example.com/listing/10082
+Multi-Family,36 Example Ave,Yonkers,460000,6,10083,2,8061,,2026-12-11,https://example.com/listing/10083
+Multi-Family,51 Placeholder Rd,Yonkers,759900,6,10084,3,16426,,2026-09-23,https://example.com/listing/10084
+Multi-Family,268 Demo Ter,Newark,1879000,16,10086,8,22842,17520.0,2026-10-07,https://example.com/listing/10086
+Multi-Family,952 Fictional Pl,Union City,754900,12,10087,4,11571,,2026-11-24,https://example.com/listing/10087
+Multi-Family,106 SAMPLE STREET,East Orange,1635000,16,60013,8,29725,17090.0,2026-10-27,https://example.com/listing/60013

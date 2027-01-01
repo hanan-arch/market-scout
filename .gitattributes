@@ -1,0 +1,4 @@
+# One line ending everywhere, and GitHub language stats that reflect the code we wrote.
+* text=auto eol=lf
+*.png binary
+sample_data/** linguist-generated

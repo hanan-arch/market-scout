@@ -1,0 +1,298 @@
+{
+ "data": [
+  {
+   "id": 10006,
+   "address": {
+    "street": "906 Sample St",
+    "city": "Union City"
+   },
+   "units": 2,
+   "bedrooms": 4,
+   "askingPrice": 389900,
+   "annualTaxes": 7568,
+   "monthlyRent": 3980.0,
+   "heatPaidBy": "landlord",
+   "listedOn": "2026-11-28"
+  },
+  {
+   "id": 10014,
+   "address": {
+    "street": "491 Sample St",
+    "city": "Union City"
+   },
+   "units": 6,
+   "bedrooms": 12,
+   "askingPrice": 1455000,
+   "annualTaxes": 27671,
+   "monthlyRent": null,
+   "heatPaidBy": "landlord",
+   "listedOn": "2026-11-07"
+  },
+  {
+   "id": 10026,
+   "address": {
+    "street": "566 Sample St",
+    "city": "North Bergen"
+   },
+   "units": 2,
+   "bedrooms": 6,
+   "askingPrice": 379000,
+   "annualTaxes": 5266,
+   "monthlyRent": null,
+   "heatPaidBy": "tenant",
+   "listedOn": "2026-11-02"
+  },
+  {
+   "id": 10032,
+   "address": {
+    "street": "701 Sample St",
+    "city": "Jersey City"
+   },
+   "units": 5,
+   "bedrooms": 10,
+   "askingPrice": 1279000,
+   "annualTaxes": 16487,
+   "monthlyRent": 9760.0,
+   "heatPaidBy": "tenant",
+   "listedOn": "2026-10-17"
+  },
+  {
+   "id": 10040,
+   "address": {
+    "street": "957 Fictional Pl",
+    "city": "Bridgeport"
+   },
+   "units": 3,
+   "bedrooms": 6,
+   "askingPrice": 635000,
+   "annualTaxes": 16422,
+   "monthlyRent": 6930.0,
+   "heatPaidBy": "landlord",
+   "listedOn": "2026-10-18"
+  },
+  {
+   "id": 10045,
+   "address": {
+    "street": "868 Fictional Pl",
+    "city": "Union City"
+   },
+   "units": 6,
+   "bedrooms": 12,
+   "askingPrice": 1409000,
+   "annualTaxes": 25038,
+   "monthlyRent": 13490.0,
+   "heatPaidBy": "tenant",
+   "listedOn": "2026-10-06"
+  },
+  {
+   "id": 10048,
+   "address": {
+    "street": "204 Example Ave",
+    "city": "East Orange"
+   },
+   "units": 4,
+   "bedrooms": 8,
+   "askingPrice": 814900,
+   "annualTaxes": 17467,
+   "monthlyRent": null,
+   "heatPaidBy": "tenant",
+   "listedOn": "2026-11-18"
+  },
+  {
+   "id": 10064,
+   "address": {
+    "street": "310 Sample St",
+    "city": "New Rochelle"
+   },
+   "units": 5,
+   "bedrooms": 10,
+   "askingPrice": 1770000,
+   "annualTaxes": 33372,
+   "monthlyRent": null,
+   "heatPaidBy": "tenant",
+   "listedOn": "2026-11-08"
+  },
+  {
+   "id": 10069,
+   "address": {
+    "street": "751 Example Ave",
+    "city": "Newark"
+   },
+   "units": 2,
+   "bedrooms": 4,
+   "askingPrice": 329000,
+   "annualTaxes": 3804,
+   "monthlyRent": null,
+   "heatPaidBy": "tenant",
+   "listedOn": "2026-09-17"
+  },
+  {
+   "id": 10070,
+   "address": {
+    "street": "920 Demo Ter",
+    "city": "East Orange"
+   },
+   "units": 4,
+   "bedrooms": 8,
+   "askingPrice": 754900,
+   "annualTaxes": 16933,
+   "monthlyRent": null,
+   "heatPaidBy": "tenant",
+   "listedOn": "2026-10-27"
+  },
+  {
+   "id": 10073,
+   "address": {
+    "street": "841 Demo Ter",
+    "city": "Newark"
+   },
+   "units": 4,
+   "bedrooms": 8,
+   "askingPrice": 1139900,
+   "annualTaxes": 13974,
+   "monthlyRent": null,
+   "heatPaidBy": "landlord",
+   "listedOn": "2026-09-04"
+  },
+  {
+   "id": 10077,
+   "address": {
+    "street": "425 Sample St",
+    "city": "Bayonne"
+   },
+   "units": 4,
+   "bedrooms": 12,
+   "askingPrice": 1235000,
+   "annualTaxes": 18488,
+   "monthlyRent": null,
+   "heatPaidBy": "landlord",
+   "listedOn": "2026-12-05"
+  },
+  {
+   "id": 10088,
+   "address": {
+    "street": "774 Demo Ter",
+    "city": "Elizabeth"
+   },
+   "units": 6,
+   "bedrooms": 18,
+   "askingPrice": 1079000,
+   "annualTaxes": 12530,
+   "monthlyRent": null,
+   "heatPaidBy": "landlord",
+   "listedOn": "2026-10-31"
+  },
+  {
+   "id": 10089,
+   "address": {
+    "street": "660 Sample St",
+    "city": "North Bergen"
+   },
+   "units": 4,
+   "bedrooms": 12,
+   "askingPrice": 829900,
+   "annualTaxes": 10544,
+   "monthlyRent": null,
+   "heatPaidBy": "landlord",
+   "listedOn": "2026-12-08"
+  },
+  {
+   "id": 60020,
+   "address": {
+    "street": "403 FICTIONAL PL",
+    "city": "Elizabeth"
+   },
+   "units": 6,
+   "bedrooms": 12,
+   "askingPrice": 1090000,
+   "annualTaxes": 12828,
+   "monthlyRent": 10510.0,
+   "heatPaidBy": "landlord",
+   "listedOn": "2026-09-04"
+  },
+  {
+   "id": 60030,
+   "address": {
+    "street": "646 SAMPLE STREET",
+    "city": "Bayonne"
+   },
+   "units": 2,
+   "bedrooms": 4,
+   "askingPrice": 344900,
+   "annualTaxes": 5129,
+   "monthlyRent": null,
+   "heatPaidBy": "landlord",
+   "listedOn": "2026-09-27"
+  },
+  {
+   "id": 60041,
+   "address": {
+    "street": "572 FICTIONAL PL",
+    "city": "North Bergen"
+   },
+   "units": 3,
+   "bedrooms": 6,
+   "askingPrice": 679900,
+   "annualTaxes": 8569,
+   "monthlyRent": 5540.0,
+   "heatPaidBy": "landlord",
+   "listedOn": "2026-11-29"
+  },
+  {
+   "id": 60024,
+   "address": {
+    "street": "87 DEMO TER",
+    "city": "North Bergen"
+   },
+   "units": 6,
+   "bedrooms": 12,
+   "askingPrice": 1744900,
+   "annualTaxes": 21253,
+   "monthlyRent": null,
+   "heatPaidBy": "landlord",
+   "listedOn": "2026-10-18"
+  },
+  {
+   "id": 60033,
+   "address": {
+    "street": "956 DEMO TER",
+    "city": "North Bergen"
+   },
+   "units": 2,
+   "bedrooms": 6,
+   "askingPrice": 634000,
+   "annualTaxes": 7789,
+   "monthlyRent": null,
+   "heatPaidBy": "landlord",
+   "listedOn": "2026-09-15"
+  },
+  {
+   "id": 60021,
+   "address": {
+    "street": "766 EXAMPLE AVENUE",
+    "city": "North Bergen"
+   },
+   "units": 6,
+   "bedrooms": 12,
+   "askingPrice": 2075000,
+   "annualTaxes": 32405,
+   "monthlyRent": 13000.0,
+   "heatPaidBy": "tenant",
+   "listedOn": "2026-10-23"
+  },
+  {
+   "id": 60084,
+   "address": {
+    "street": "51 PLACEHOLDER RD",
+    "city": "Yonkers"
+   },
+   "units": 3,
+   "bedrooms": 6,
+   "askingPrice": 759900,
+   "annualTaxes": 16426,
+   "monthlyRent": null,
+   "heatPaidBy": "landlord",
+   "listedOn": "2026-09-23"
+  }
+ ]
+}

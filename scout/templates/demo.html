@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Market scout: demo{% endblock %}
+{% block body %}
+<h1>Market scout</h1>
+<p class="mute">Three small data products: which building to buy, which car to lease, and what this week's mortgage rate does. This is a demo on made-up data.</p>
+{% for file, (title, question) in pages.items() %}
+<a class="box" href="{{ file }}" style="display:block;padding:14px 16px;margin:10px 0;text-decoration:none"><b>{{ title }} &rarr;</b><br><span class="mute">{{ question }}</span></a>
+{% endfor %}
+{% endblock %}

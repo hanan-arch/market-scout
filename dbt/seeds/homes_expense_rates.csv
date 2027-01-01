@@ -1,0 +1,3 @@
+size_band,min_units,max_units,insurance,water_sewer,heat,repairs,common_electric,cleaning,admin_legal,reserves,loan_to_value,interest_rate,closing_cost_rate
+small,2,4,1300,1000,1400,1000,150,250,250,350,0.75,0.07,0.03
+commercial,5,8,1300,1000,1400,1000,300,500,250,350,0.70,0.065,0.025

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ wanted.name }} deals{% endblock %}
+{% block section %}cars{% endblock %}
+{% block body %}
+<h1>{% if alerts %}{{ alerts | length }} new {{ wanted.name }} deal{{ "s" if alerts | length != 1 }}{% else %}Nothing new for the {{ wanted.name }}{% endif %}</h1>
+<p class="mute">Checked {{ now.strftime("%B %d, %Y at %H:%M UTC") }}, posts since {{ since }}. Looking for {{ "%.2f" | format(wanted.max_effective_pct) }}% of MSRP a month or less{% if wanted.max_monthly %}, up to {{ wanted.max_monthly | money }} all-in{% endif %}.{% if sample %} <span class="pill warn">Sample posts are made up</span>{% endif %}</p>
+{% if gap %}<div class="note"><b>Coverage gap:</b> {{ gap }}.</div>{% endif %}
+{% if not alerts %}<div class="empty"><b>No new deal to call about</b><p>Anything read and left out is listed below with the reason. A wider limit on the settings page would show more.</p></div>{% endif %}
+{% for a in alerts %}
+<section class="memo open">
+<h2>{% if a.link %}<a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">{{ a.title }}</a>{% else %}{{ a.title }}{% endif %} <span class="pill {{ a.verdict }}">{{ a.verdict }}</span></h2>
+<p class="mute">{{ car_line(a) }}</p>
+<div class="stats"><div><b>{{ a.effective_monthly | money }}</b><span>a month, all-in</span></div><div><b>{{ "%.2f" | format(a.effective_pct) }}%</b><span>of {{ a.msrp | money }} MSRP</span></div></div>
+<p>{{ terms_line(a) }}. That is {{ a.compared }}.</p>
+{% if a.get("buy") %}<p class="mute">Buy instead: {{ a.get("buy") }}</p>{% endif %}
+<details class="fold"><summary>Checks <span>{{ a.checks | selectattr("status", "equalto", "pass") | list | length }} of {{ a.checks | length }} passed</span></summary>
+<div class="scroll stack"><table><tr><th>Check</th><th>Answer</th><th>Why</th></tr>
+{% for check in a.checks %}<tr><td><b>{{ check.name }}</b></td><td><span class="status-{{ check.status }}">{{ {"pass": "Pass", "warn": "Watch", "fail": "Fail", "unknown": "Not stated"}[check.status] }}</span></td><td>{{ check.note }}</td></tr>{% endfor %}</table></div>
+</details>
+</section>
+{% endfor %}
+{% if unreadable %}<h2>Could not read the numbers</h2>
+<p>These mention the car, but the terms are incomplete. Worth a human look.</p>
+<ul>{% for p in unreadable %}<li>{% if p.link %}<a href="{{ p.link }}" target="_blank" rel="noopener noreferrer">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if transfers %}<h2>Lease transfers</h2>
+<p>Someone handing over an existing lease. Not compared with new ones.</p>
+<ul>{% for p in transfers %}<li>{% if p.link %}<a href="{{ p.link }}" target="_blank" rel="noopener noreferrer">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if sold %}<p class="mute">{{ sold }} post{{ "s" if sold != 1 }} marked as sold, left out.</p>{% endif %}
+{% if skipped %}<h2>Read and skipped</h2>
+<div class="scroll stack"><table><tr><th>Post</th><th class="n">All-in / mo</th><th>Why</th></tr>
+{% for s in skipped %}<tr><td>{{ s.title }}</td><td class="n">{{ s.effective_monthly | money }}</td><td>{{ s.reason }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if cheap %}<h2>Cheap versions you are not hunting</h2>
+<ul>{% for bold, rest in cheap %}<li>{{ bold }}. {{ rest }}</li>{% endfor %}</ul>{% endif %}
+{% if notes %}<h2>What your collector said</h2>
+<ul>{% for note in notes %}<li>{{ note }}</li>{% endfor %}</ul>{% endif %}
+{% for section in extra %}<h2>{{ section.title }}</h2>
+{% if section.intro %}<p class="mute">{{ section.intro }}</p>{% endif %}
+<ul>{% for bold, rest in section.rows %}<li><b>{{ bold }}</b> {{ rest }}</li>{% endfor %}</ul>{% endfor %}
+{% if market %}<h2>What this car leases for</h2>
+<div class="scroll"><table><tr><th>Condition</th><th class="n">Offers seen</th><th class="n">Best</th><th class="n">Typical</th><th class="n">Typical / mo</th></tr>
+{% for m in market %}<tr><td>{{ "Demo" if m.is_demo else "New" }}</td><td class="n">{{ m.offers }}</td><td class="n">{{ "%.2f" | format(m.best_pct) }}%</td><td class="n">{{ "%.2f" | format(m.typical_pct) }}%</td><td class="n">{{ m.typical_monthly | money }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% endblock %}

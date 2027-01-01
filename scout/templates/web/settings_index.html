@@ -1,0 +1,18 @@
+{% extends "web/layout.html" %}
+{% import "web/parts.html" as parts %}
+{% block title %}Settings{% endblock %}
+{% block section %}settings{% endblock %}
+{% block page %}
+<h1>Settings</h1>
+<p class="mute">What each tool looks for. Keys stay in .env and are never shown here.</p>
+{% for card in cards %}
+<section class="card box">
+  <h2>{{ card.title }}</h2>
+  <p class="mute">{{ card.asks }}</p>
+  {% for config in card.configs %}
+  <div class="row"><b>{{ config.label }}</b><a class="button" href="{{ url_for('edit', project=card.key, name=config.file) }}" aria-label="Change settings for {{ config.label if card.key == 'cars' else card.title }}">Change settings</a></div>
+  {% endfor %}
+  {% if card.key == "cars" %}{{ parts.add_car() }}{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

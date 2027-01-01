@@ -1,0 +1,26 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.duckdb
+*.duckdb.wal
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+logs/
+output/
+inbox/
+.cache/
+*.tmp
+.env
+
+# private notes
+HANDOFF*.md
+
+# macOS
+.DS_Store
+
+# the demo site, built by scripts/build_demo.py
+site/

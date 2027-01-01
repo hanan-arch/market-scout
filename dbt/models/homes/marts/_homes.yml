@@ -1,0 +1,141 @@
+version: 2
+models:
+  - name: homes_deals
+    description: One row per building on the market today, ranked, with the offer we would make.
+    columns:
+      - name: property_key
+        description: Normalized address. The same building on two sites shares one key.
+        data_tests: [unique, not_null]
+      - name: deal_rank
+        data_tests: [unique]
+      - name: verdict
+        description: >
+          Pursue (our max is 85%+ of asking), Low offer (70%+), otherwise Pass.
+          A failed check that caps the verdict turns Pursue into Low offer.
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [Pursue, Low offer, Pass]}}
+      - name: max_offer
+        description: Highest price that still meets every return target. Never above asking.
+        data_tests: [not_null]
+  - name: homes_checks
+    description: The checklist. One row per building and check, with the answer and the reason.
+    columns:
+      - name: property_key
+        data_tests:
+          - relationships: {arguments: {to: ref('homes_deals'), field: property_key}}
+      - name: status
+        description: unknown means nobody looked yet. It is never counted as a pass.
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [pass, warn, fail, unknown]}}
+      - name: note
+        data_tests: [not_null]
+  - name: homes_cases
+    description: Cash flow in a bad, a normal and a good year, at the asking price and at our maximum.
+    columns:
+      - name: property_key
+        data_tests: [not_null]
+  - name: homes_statement
+    description: Income, every expense, the mortgage and the cash to buy, per year, at both prices.
+    columns:
+      - name: property_key
+        data_tests: [not_null]
+  - name: homes_price_changes
+    description: One row per price move.
+    columns:
+      - name: property_key
+        data_tests: [not_null]
+  - name: homes_rate_sensitivity
+    description: Cash flow per deal at this week's mortgage rate.
+    columns:
+      - name: property_key
+        data_tests:
+          - unique
+          - relationships: {arguments: {to: ref('homes_deals'), field: property_key}}
+
+unit_tests:
+  - name: three_unit_building_matches_a_hand_calculation
+    description: >
+      NOI 52,000 on a 3-unit, 800,000 building. Worked by hand in docs/offer_math.md.
+    model: int_homes__offers
+    overrides:      # settings must not change this test
+      vars: {target_cap_rate: 0.07, target_cash_on_cash: 0.06, target_yield_on_cost: 0.075,
+             renovation_per_unit: 15000, repair_reserve_per_unit: 5000, offer_step: 5000}
+    given:
+      - input: ref('int_homes__income')
+        rows:
+          - {property_key: a, units: 3, asking_price: 800000, noi_today: 52000, noi_market: 72000, sold_price_nearby: null, listing_renovation_per_unit: null,
+             is_rent_controlled: false, rent_resets_when_empty: false, loan_to_value: 0.75, interest_rate: 0.07, closing_cost_rate: 0.03}
+          - {property_key: b, units: 3, asking_price: 800000, noi_today: 52000, noi_market: 72000, sold_price_nearby: null, listing_renovation_per_unit: null,
+             is_rent_controlled: true, rent_resets_when_empty: false, loan_to_value: 0.75, interest_rate: 0.07, closing_cost_rate: 0.03}
+          # like a, but similar buildings sold for 600,000: the offer stops 10% above that
+          - {property_key: c, units: 3, asking_price: 800000, noi_today: 52000, noi_market: 72000, sold_price_nearby: 600000,
+             listing_renovation_per_unit: null, is_rent_controlled: false, rent_resets_when_empty: false, loan_to_value: 0.75, interest_rate: 0.07,
+             closing_cost_rate: 0.03}
+          # like b, but a new tenant can pay market rent, so the upside counts again
+          - {property_key: d, units: 3, asking_price: 800000, noi_today: 52000, noi_market: 72000, sold_price_nearby: null,
+             listing_renovation_per_unit: null, is_rent_controlled: true, rent_resets_when_empty: true, loan_to_value: 0.75,
+             interest_rate: 0.07, closing_cost_rate: 0.03}
+          # an old stabilized building with no rent posted: no price at all
+          - {property_key: e, units: 6, asking_price: 800000, noi_today: 52000, noi_market: 72000, sold_price_nearby: null,
+             listing_renovation_per_unit: null, is_rent_controlled: true, rule_is_for_old_buildings: true, rent_is_assumed: true,
+             rent_resets_when_empty: false, loan_to_value: 0.75, interest_rate: 0.07, closing_cost_rate: 0.03}
+    expect:
+      rows:
+        - {property_key: a, max_offer: 715000}
+        - {property_key: b, max_offer: 630000}
+        - {property_key: c, max_offer: 660000}
+        - {property_key: d, max_offer: 715000}
+        - {property_key: e, max_offer: 0}
+  - name: same_building_on_two_sites_uses_the_lower_price
+    model: int_homes__daily_prices
+    given:
+      - input: ref('stg_homes__listings')
+        rows:
+          - {property_key: a, run_date: 2026-01-01, source: redfin, asking_price: 700000}
+          - {property_key: a, run_date: 2026-01-01, source: crexi, asking_price: 690000}
+          - {property_key: a, run_date: 2026-01-02, source: redfin, asking_price: 650000}
+    expect:
+      rows:
+        - {run_date: 2026-01-01, asking_price: 690000, previous_price: null, listed_on_sites: "crexi, redfin"}
+        - {run_date: 2026-01-02, asking_price: 650000, previous_price: 690000, listed_on_sites: "redfin"}
+  - name: five_years_match_a_hand_calculation
+    description: >
+      All cash in this example is easy to follow. No loan, no growth, nothing renovated: 100,000 plus a 5,000 reserve
+      goes in, 5 x 10,000 of income and 94,000 from the sale come out.
+    model: int_homes__five_years
+    overrides:
+      vars: {income_growth: 0, price_growth: 0, selling_cost_rate: 0.06, renovation_value_kept: 0.8, repair_reserve_per_unit: 2500}
+    given:
+      - input: ref('int_homes__offers')
+        rows:
+          - {property_key: a, units: 2, asking_price: 100000, max_offer: 0, noi_today: 10000, noi_market: 10000, renovation: 0,
+             counts_on_upside: false, loan_to_value: 0, closing_cost_rate: 0, interest_rate: 0.07, debt_constant: 0.08}
+    expect:
+      rows:
+        - {property_key: a, plan: asking, cash_in: 105000, cash_out: 144000, yearly_return: 0.0652, yearly_return_if_flat: 0.0652}
+  - name: a_partial_tax_bill_is_replaced
+    description: A $2,000 bill on a 500,000 building in a 2% town is not the full bill. 9,000 is believable.
+    model: int_homes__income
+    overrides:
+      vars: {partial_tax_ratio: 0.35, unposted_rent_ratio: 0.82, tax_growth: 0.03, vacancy_rate: 0.05, management_rate: 0.05}
+    given:
+      - input: ref('int_homes__current_listings')
+        rows:
+          - {property_key: partial, city: Sampletown, units: 2, beds: 4, asking_price: 500000, annual_tax: 2000, listing_market_rent: null, year_built: null}
+          - {property_key: full, city: Sampletown, units: 2, beds: 4, asking_price: 500000, annual_tax: 9000, listing_market_rent: null, year_built: null}
+          - {property_key: missing, city: Sampletown, units: 2, beds: 4, asking_price: 500000, annual_tax: null, listing_market_rent: null, year_built: null}
+      - input: ref('homes_markets')
+        rows: [{city: Sampletown, tax_rate: 0.02, rent_2br: 2000, rent_control_built_before: null, rent_resets_when_empty: false, rent_after_work: null, records: nj}]
+      - input: ref('homes_expense_rates')
+        rows: [{size_band: small, min_units: 2, max_units: 4}]
+      - input: ref('stg_homes__hand_checks')
+        rows: []
+      - input: ref('stg_homes__public_records')
+        rows: []
+    expect:
+      rows:
+        - {property_key: partial, tax_used: 10000, tax_is_estimated: true}
+        - {property_key: full, tax_used: 9000, tax_is_estimated: false}
+        - {property_key: missing, tax_used: 10000, tax_is_estimated: true}

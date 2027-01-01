@@ -1,0 +1,3 @@
+loan_amounts: [600000, 375000, 900000, 1500000]  # 75% loans on the buy box. the payment table shows one row for each. The summary uses the first
+history_weeks: 104                       # how far back the chart goes
+range_years: 5                           # "where today sits": low, high and average over this many years

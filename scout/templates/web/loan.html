@@ -1,0 +1,17 @@
+{% extends "web/layout.html" %}
+{% block title %}Your loan{% endblock %}
+{% block section %}rates{% endblock %}
+{% block page %}
+<h1>Your loan</h1>
+<p class="mute">Saved in <code>inbox/loan.yml</code> on this computer only. That folder is never committed, and sample runs never show it. With an amount saved, every payment in your rates report and its message is worked out from it.</p>
+<form method="post" class="box card">
+  <div class="fields">
+  {% for name, label, type, hint in [("date", "Day you took the loan", "date", "Marked on the rate chart."), ("amount", "Loan amount, $", "text", "What you borrowed. The report uses it everywhere."), ("rate", "Your rate, %", "text", "Empty: the survey rate of that week."), ("years", "Years", "text", "Empty: 30.")] %}
+    <div><label for="{{ name }}">{{ label }}</label>
+    <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ shown.get(name, '') }}"{% if errors[name] %} aria-invalid="true"{% endif %}>
+    <p class="{{ 'error' if errors[name] else 'hint' }}">{{ errors[name] or hint }}</p></div>
+  {% endfor %}
+  </div>
+  <p style="margin:12px 0 0"><button class="main">Save</button> <a class="button" href="{{ url_for('tool', project='rates') }}">Back to rates</a></p>
+</form>
+{% endblock %}

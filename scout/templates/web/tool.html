@@ -1,0 +1,28 @@
+{% extends "web/layout.html" %}
+{% import "web/parts.html" as parts %}
+{% block title %}{{ card.title }}{% endblock %}
+{% block section %}{{ card.key }}{% endblock %}
+{% block page %}
+<div class="tool box">
+  <div class="top">
+    <div class="switch" role="group" aria-label="Which data">
+      {% for value, label in [("real", "Real data"), ("sample", "Sample data")] %}
+      <a href="{{ url_for('tool', project=card.key, data=value) }}"{% if data == value %} aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </div>
+    {% if card.key == "rates" %}<a class="button main" href="{{ url_for('my_loan') }}">Your loan: date and amount</a>{% endif %}
+    {% if report %}<div class="small mute">Made {{ report.made.strftime("%b %d, %H:%M") }}{% if report.message %} &middot; <a href="{{ report.message }}" target="_blank" rel="noopener noreferrer">Email preview</a>{% endif %} &middot; <a href="{{ report.url }}" target="_blank" rel="noopener noreferrer">Full page</a></div>{% endif %}
+  </div>
+  <details class="fold"{% if not report %} open{% endif %}><summary>Run and settings {{ parts.status(card) }}</summary>
+    <div>
+    {{ parts.setup(card) }}
+    {{ parts.runs(card) }}
+    {% if card.key == "cars" %}{{ parts.add_car() }}{% endif %}
+    </div>
+  </details>
+</div>
+{% if data == "sample" and report %}<div class="note"><b>Sample data.</b> Everything below is invented.</div>{% endif %}
+{% if body %}{{ body | safe }}
+{% elif report %}<div class="empty"><b>This report cannot be shown here</b><a class="button" href="{{ report.url }}" target="_blank" rel="noopener noreferrer">Open it on its own</a></div>
+{% else %}<div class="empty"><b>No {{ data }} report yet</b><p>Use the buttons above to make one.</p></div>{% endif %}
+{% endblock %}

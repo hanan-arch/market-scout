@@ -1,0 +1,22 @@
+version: 2
+seeds:
+  - name: homes_expense_rates
+    description: Yearly cost per unit, and loan terms, by building size.
+    config:
+      column_types: {loan_to_value: double, interest_rate: double, closing_cost_rate: double}
+  - name: homes_markets
+    description: >
+      Rounded working assumptions per town. rent_control_min_units is the smallest building under rent
+      control (blank: none), built_before limits it to older buildings, rent_resets_when_empty means a new
+      tenant can pay market rent. Read from the town codes. A screening shortcut, not legal advice.
+      tax_rate is a usual yearly tax bill as a share of the price, for listings that show none.
+      RentCast searches use city and state, so spell the city the way RentCast does.
+    config:
+      full_refresh: true      # rebuild the table, so adding a column here just works
+      column_types: {rent_control_min_units: integer, rent_control_built_before: integer,
+                     rent_resets_when_empty: boolean, rent_after_work: varchar, records: varchar, tax_rate: double}
+    columns:
+      - name: city
+        data_tests: [unique, not_null]
+      - name: state
+        data_tests: [not_null]

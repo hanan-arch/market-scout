@@ -1,0 +1,20 @@
+# A weekly check that the public FRED source still works, end to end.
+# It does not publish the report: FRED's terms limit storing and sharing copies of the data.
+# Freddie Mac publishes on Thursdays around noon Eastern.
+name: weekly live check
+on:
+  schedule:
+    - cron: "30 19 * * 4"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python -m scout rates

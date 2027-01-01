@@ -1,0 +1,7 @@
+market_scout:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('SCOUT_DB', '../scout.duckdb') }}"
+      threads: 4

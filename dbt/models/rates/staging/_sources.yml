@@ -1,0 +1,24 @@
+version: 2
+sources:
+  - name: raw_rates
+    schema: raw
+    tables:
+      - name: mortgage_rates
+        description: One row per series and week, as FRED sent it.
+        columns:
+          - name: series
+            data_tests:
+              - accepted_values: {arguments: {values: [MORTGAGE30US, MORTGAGE15US]}}
+          - name: loaded_from
+            description: fred or sample. Never both at once.
+            data_tests:
+              - accepted_values: {arguments: {values: [fred, sample]}}
+      - name: rate_context
+        description: The 10-year Treasury, the Fed apartment lending survey, and market and housing numbers.
+        columns:
+          - name: series
+            data_tests:
+              - accepted_values: {arguments: {values: [DGS10, SUBLPDRCSM, SP500, CSUSHPINSA, NYXRSA, MSPUS, MSACSR, HOUST, RRVRUSQ156N]}}
+          - name: loaded_from
+            data_tests:
+              - accepted_values: {arguments: {values: [fred, sample]}}

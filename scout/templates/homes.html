@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Deal brief {{ run_date }}{% endblock %}
+{% block section %}homes{% endblock %}
+{% block body %}
+<h1>{{ headline }}</h1>
+<p class="mute">{{ run_date.strftime("%A, %B %d, %Y") }}. Small multifamily, {{ box.min_units }} to {{ box.max_units }} units.{% if sample %} <span class="pill warn">Sample data: these buildings are made up</span>{% endif %}</p>
+{% if gaps %}<div class="note"><b>Not everything was read.</b> {{ gaps | join("; ") }}</div>{% endif %}
+<div class="stats">
+<div><b>{{ total }}</b><span>buildings priced</span></div>
+<div><b>{{ new }}</b><span>new since the last run</span></div>
+<div><b>{{ changes | length }}</b><span>price changes</span></div>
+<div><b>{{ counts["Low offer"] }}</b><span>worth a low offer</span></div>
+</div>
+<nav class="jump" aria-label="On this page"><a href="#top">Top {{ top | length }}</a>{% if changes %}<a href="#moves">Price changes</a>{% endif %}<a href="#analysis">Full analysis</a></nav>
+<h2 id="top">Top {{ top | length }}</h2>
+{% if top %}<ol class="deals box">
+{% for d in top %}
+<li><a class="deal" href="#deal-{{ d.deal_rank }}">
+<span class="rank">{{ d.deal_rank }}</span>
+<span class="who"><b>{{ d.address }}, {{ d.city }}</b><span>{{ d.units }} units, {{ d.minutes_to_midtown }} min to Midtown, {{ d.listed_on_sites }}{% if d.is_rent_controlled %}, rent controlled{% endif %}{% if d.rent_is_assumed %}, rent assumed{% endif %}{% if d.price_cut_pct > 0 %}, cut {{ d.price_cut_pct | percent }}{% endif %}</span>{% if story.upside_warning(d) %}<span class="status-warn">{{ story.upside_warning(d) }}</span>{% endif %}</span>
+<span class="verdict pill {{ d.verdict }}">{{ d.verdict }}</span>
+<span class="figs">
+<span class="fig"><small>Asking</small>{{ d.asking_price | money }}</span>
+<span class="fig max"><small>Our max</small>{{ d.max_offer | money }}<small>open at {{ d.opening_offer | money }}</small></span>
+<span class="fig"><small>Cash flow / mo</small>{{ d.cash_flow_at_max | money }}<small>{{ d.cash_flow_at_current_rate | money }} today</small></span>
+</span>
+</a></li>
+{% endfor %}
+</ol>
+{% else %}<div class="empty"><b>Every building here already has a decision</b><p>See the list below, or widen the buy box on the settings page.</p></div>{% endif %}
+<p class="small mute" style="margin-top:10px">Cash flow is at our max, after the mortgage. The "today" figure uses {{ rate | percent(2) }}, the latest 30-year survey rate plus an investor margin{% if sample_rates %} (sample rates){% endif %}.</p>
+{% macro status(check) %}<span class="status-{{ check.status }}">{{ {"pass": "Pass", "warn": "Watch", "fail": "Fail", "unknown": "Not checked"}[check.status] }}</span>{% endmacro %}
+{% if decided %}<h2>Already decided</h2>
+<div class="scroll"><table><tr><th>Building</th><th>Decision</th><th>Note</th></tr>
+{% for d in decided %}<tr><td>{{ d.address }}, {{ d.city }}</td><td>{{ d.decision }}</td><td>{{ d.decision_note }}</td></tr>{% endfor %}
+</table></div>{% endif %}
+<h2 id="moves">Sellers who moved since the last run</h2>
+{% if changes %}<div class="scroll"><table>
+<tr><th>Building</th><th>Verdict</th><th class="n">Was</th><th class="n">Now</th><th class="n">Change</th></tr>
+{% for c in changes %}<tr><td>{{ c.address }}, {{ c.city }}</td><td><span class="pill {{ c.verdict }}">{{ c.verdict }}</span></td><td class="n">{{ c.previous_price | money }}</td><td class="n">{{ c.new_price | money }}</td><td class="n">{{ c.change_pct | percent }}</td></tr>{% endfor %}
+</table></div>{% else %}<div class="empty"><b>No price changes</b><p>Nobody moved their price since the last run.</p></div>{% endif %}
+<h2 id="analysis">Full analysis</h2>
+<p class="mute">Open a building to see every check, the cases behind the offer, and what to ask.</p>
+{% for d in top %}
+<details class="memo" id="deal-{{ d.deal_rank }}">
+<summary><b>{{ d.deal_rank }}. {{ d.address }}, {{ d.city }}</b><span class="pill {{ d.verdict }}">{{ d.verdict }}</span>
+<span class="small mute">{{ d.checks_passed }} of {{ checks[d.property_key] | length }} checks passed, confidence in the data: {{ d.confidence }}</span></summary>
+<div class="prices"><div>Asking<b>{{ d.asking_price | money }}</b></div><div>Our max<b>{{ d.max_offer | money }}</b></div><div>Open at<b>{{ d.opening_offer | money }}</b></div></div>
+{% if story.upside_warning(d) %}<p class="note"><b>{{ story.upside_warning(d) }}.</b> No rent is posted, and our max counts on raising it. Ask for the rent roll first.</p>{% endif %}
+{% if d.verdict != d.verdict_on_numbers %}<p class="note">On the numbers alone this is "{{ d.verdict_on_numbers }}". A failed check holds it at "{{ d.verdict }}".</p>{% endif %}
+{% if d.link %}<p><a href="{{ d.link }}" target="_blank" rel="noopener noreferrer">See the listing</a></p>{% elif sample %}<p class="small mute">Made-up building, so there is no listing to open.</p>{% endif %}
+<div class="two">
+<div class="side for"><h3>For</h3><ul>{% for point in story.speaks_for(d) %}<li>{{ point }}</li>{% else %}<li>Nothing stands out</li>{% endfor %}</ul></div>
+<div class="side against"><h3>Against</h3><ul>{% for point in story.speaks_against(d) %}<li>{{ point }}</li>{% else %}<li>Nothing stands out</li>{% endfor %}</ul></div>
+</div>
+<details class="fold" open><summary>Income and expenses <span>per month and per year{% if d.rent_is_assumed %}, rent assumed{% endif %}</span></summary>
+<div class="scroll"><table class="money">
+<tr><th></th><th class="n" colspan="2">At asking {{ d.asking_price | money }}</th>{% if d.max_offer %}<th class="n" colspan="2">At our max {{ d.max_offer | money }}</th>{% endif %}</tr>
+<tr><th></th>{% for price in (["asking", "max"] if d.max_offer else ["asking"]) %}<th class="n">Month</th><th class="n">Year</th>{% endfor %}</tr>
+{% for line in statement[d.property_key] %}
+{% if line.kind == "percent" and loop.previtem and loop.previtem.kind != "percent" %}<tr class="part"><th colspan="5">Return on the money, a year</th></tr>{% endif %}
+{% if line.kind.startswith("once") and loop.previtem and not loop.previtem.kind.startswith("once") %}<tr class="part"><th colspan="5">Cash needed once, to buy</th></tr>{% endif %}
+<tr{% if "total" in line.kind %} class="total"{% endif %}><td>{{ line.label }}</td>
+{% for price in (["asking", "max"] if d.max_offer else ["asking"]) %}
+{% if line.kind == "percent" %}<td></td><td class="n"><b>{{ line.yearly[price] | percent }}</b></td>
+{% elif line.kind.startswith("once") %}<td></td><td class="n">{{ line.yearly[price] | money }}</td>
+{% else %}<td class="n">{{ (line.yearly[price] / 12) | money }}</td><td class="n">{{ line.yearly[price] | money }}</td>{% endif %}
+{% endfor %}</tr>
+{% endfor %}
+<tr><td>Over five years, selling at the end (prices rise)</td><td></td><td class="n"><b>{{ d.yearly_return_at_ask | percent }}</b></td>{% if d.max_offer %}<td></td><td class="n"><b>{{ d.yearly_return_at_max | percent }}</b></td>{% endif %}</tr>
+<tr><td>Same cash in an index fund</td><td></td><td class="n">{{ d.index_return | percent }}</td>{% if d.max_offer %}<td></td><td class="n">{{ d.index_return | percent }}</td>{% endif %}</tr>
+</table></div>
+<p class="small mute">Year one, with today's rent. Property tax includes next year's 3% rise. Costs per unit are our budget, not the seller's figures.</p>
+</details>
+<details class="fold"><summary>Checks <span>{{ d.checks_passed }} of {{ checks[d.property_key] | length }} passed</span></summary>
+<div class="scroll stack"><table><tr><th>Check</th><th>Answer</th><th>Why</th></tr>
+{% for check in checks[d.property_key] %}<tr><td><b>{{ check.name }}</b></td><td>{{ status(check) }}</td><td>{{ check.note }}</td></tr>{% endfor %}</table></div>
+</details>
+<details class="fold"><summary>Income and three cases</summary>
+<h3>Income in a year</h3>
+<p>Rent today {{ d.current_rent | money }} a month{% if d.rent_is_assumed %} (assumed){% endif %}, {{ d.market_rent | money }} at market. Tax, insurance, repairs and the other fixed costs {{ d.fixed_costs | money }} a year. After vacancy, management and costs, {{ d.noi_today | money }} is left before the mortgage, {{ d.cap_rate_at_ask | percent }} of the asking price.</p>
+<h3>Three cases</h3>
+<div class="scroll"><table><tr><th>Price</th><th>Case</th><th class="n">Income after costs</th><th class="n">Share of price</th><th class="n">Cash flow / mo</th></tr>
+{% for c in cases[d.property_key] %}<tr><td>{{ "Our max" if c.price_name == "max" else "Asking" }}</td><td>{{ c.case_name }}</td><td class="n">{{ c.noi | money }}</td><td class="n">{{ c.cap_rate | percent }}</td><td class="n">{{ c.cash_flow | money }}</td></tr>{% endfor %}</table></div>
+<p class="small mute">Bad year: rents {{ (1 - rules.bad_year_rent_factor) | percent(0) }} lower, costs {{ (rules.bad_year_cost_factor - 1) | percent(0) }} higher. Good year: market rents, or {{ (rules.rent_controlled_increase - 1) | percent(0) }} more where rent is controlled.</p>
+</details>
+<details class="fold"><summary>Options and five years</summary>
+<h3>Options</h3>
+<div class="scroll stack"><table><tr><th>Plan</th><th class="n">Most to pay</th><th>What it means</th></tr>
+{% for plan, price, meaning in story.options(d) %}<tr><td>{{ plan }}</td><td class="n">{{ price | money }}</td><td>{{ meaning }}</td></tr>{% endfor %}</table></div>
+<h3>Five years, against an index fund</h3>
+<div class="scroll"><table><tr><th>Price</th><th class="n">Prices rise</th><th class="n">Prices stay flat</th><th class="n">Index fund</th></tr>
+<tr><td>Asking</td><td class="n">{{ d.yearly_return_at_ask | percent }}</td><td class="n">{{ d.yearly_return_at_ask_if_flat | percent }}</td><td class="n">{{ d.index_return | percent }}</td></tr>
+{% if d.max_offer %}<tr><td>Our max</td><td class="n">{{ d.yearly_return_at_max | percent }}</td><td class="n">{{ d.yearly_return_at_max_if_flat | percent }}</td><td class="n">{{ d.index_return | percent }}</td></tr>{% endif %}</table></div>
+</details>
+<details class="fold"><summary>Ask the broker <span>questions and a first message</span></summary>
+<ul>{% for ask in story.questions(d) %}<li>{{ ask }}</li>{% endfor %}</ul>
+<p class="draft">{{ story.draft(d) }}</p>
+</details>
+</details>
+{% endfor %}
+<p class="small mute" style="margin-top:28px">Screening estimates, not investment advice.</p>
+<script>
+/* a link to a building opens its fold */
+const show = () => { const memo = document.getElementById(location.hash.slice(1)); if (memo && memo.tagName === "DETAILS") { memo.open = true; memo.scrollIntoView(); } };
+addEventListener("hashchange", show); show();
+</script>
+{% endblock %}

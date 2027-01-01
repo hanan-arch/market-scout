@@ -1,0 +1,12 @@
+version: 2
+models:
+  - name: stg_cars__offers
+    columns:
+      - name: verdict
+        data_tests:
+          - accepted_values: {arguments: {values: [standout, match, look, skip]}}
+  - name: cars_market
+    description: Typical and best lease cost per search, as % of MSRP.
+    columns:
+      - name: offers
+        data_tests: [not_null]

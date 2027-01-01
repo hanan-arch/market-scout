@@ -1,0 +1,29 @@
+# What we are willing to look at.
+buy_box:
+  min_units: 2
+  max_units: 8
+  min_price: 500000
+  max_price: 2000000
+  # further than max_minutes_to_midtown (below), only bigger buildings are worth the trip
+  min_units_far: 4
+  min_price_far: 800000
+
+# Where RentCast searches. Each city is one request per run. Every city needs a row in dbt/seeds/homes_markets.csv.
+cities: [Newark, Jersey City, Elizabeth, East Orange]
+
+# The free plan is 50 requests a month and extra ones are billed. We stop before that.
+rentcast:
+  max_requests_per_31_days: 45
+  max_lookups_per_run: 5        # property records: unit count and tax bill, kept once read
+
+# The offer math. These replace the defaults in dbt/dbt_project.yml.
+assumptions:
+  target_cap_rate: 0.07         # net income as a share of the price
+  target_cash_on_cash: 0.06     # yearly cash flow as a share of the cash we put in
+  vacancy_rate: 0.05
+  unposted_rent_ratio: 0.82     # no rent posted: assume today's rents are 18% under market
+  renovation_per_unit: 15000
+  index_return: 0.08            # what the same cash would earn in an index fund
+  price_growth: 0.02            # home prices, per year
+  max_days_listed: 120          # older listings rate "Low offer" at best
+  max_minutes_to_midtown: 40    # so do buildings further away

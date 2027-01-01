@@ -1,0 +1,21 @@
+{% extends "web/layout.html" %}
+{% block title %}{{ heading }} settings{% endblock %}
+{% block section %}settings{% endblock %}
+{% block page %}
+<h1>{{ heading }}</h1>
+<p class="mute">{{ project.asks }}</p>
+{% if errors %}<div class="note error" role="alert">Not saved. Fix the fields marked below.</div>{% endif %}
+<form method="post" novalidate>
+{% for title, fields in sections %}
+<fieldset class="card box"><legend>{{ title }}</legend><div class="fields">
+{% for f in fields %}
+<div><label for="{{ f.path }}">{{ f.label }}</label>
+{% if f.kind == "yes_no" %}<select id="{{ f.path }}" name="{{ f.path }}">
+<option value="yes" {% if shown[f.path] in ("True", "yes") %}selected{% endif %}>Yes</option><option value="no" {% if shown[f.path] not in ("True", "yes") %}selected{% endif %}>No</option></select>
+{% else %}<input id="{{ f.path }}" name="{{ f.path }}" value="{{ shown[f.path] }}" {% if f.kind in ("whole", "number", "percent") %}inputmode="decimal"{% endif %} {% if f.path in errors %}aria-invalid="true"{% endif %} {% if f.help or f.path in errors %}aria-describedby="{{ f.path }}-help"{% endif %}>{% endif %}
+{% if f.path in errors %}<p class="error" id="{{ f.path }}-help">{{ errors[f.path] }}</p>{% elif f.help %}<p class="hint" id="{{ f.path }}-help">{{ f.help }}</p>{% endif %}</div>
+{% endfor %}</div></fieldset>
+{% endfor %}
+<div class="save"><button class="main">Save settings</button><a href="{{ url_for('all_settings') }}">All settings</a></div>
+</form>
+{% endblock %}

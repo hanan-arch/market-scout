@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Mortgage rates{% endblock %}
+{% block section %}rates{% endblock %}
+{% block body %}
+<h1>{{ names[latest[0].series] }}: {{ "%.2f" | format(latest[0].rate_pct) }}%</h1>
+<p class="mute">Week ending {{ latest[0].week_ending.strftime("%B %d, %Y") }}.{% if sample %} <span class="pill warn">Sample data, not real rates</span> Run without --sample for the real series.{% endif %}</p>
+{% if stale %}
+<p class="note"><b>Old data.</b> {{ stale }}</p>
+{% endif %}
+{% for gap in gaps %}
+<p class="note"><b>Missing.</b> {{ gap }}</p>
+{% endfor %}
+<div class="stats">
+{% for row in latest %}
+<div><span>{{ names[row.series] }}</span><b>{{ "%.2f" | format(row.rate_pct) }}%</b><span>{{ changes(row) }}</span></div>
+{% endfor %}
+</div>
+<h2>What changed and what it means</h2>
+<ul class="lines box">
+{% for label, text in lines %}
+<li><b>{{ label }}</b><span>{{ text }}</span></li>
+{% endfor %}
+</ul>
+<h2>30-year rate, last {{ chart.weeks }} weeks</h2>
+<div class="box chart"><svg id="chart" tabindex="0" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" style="touch-action:pan-y" aria-label="Line chart of the 30-year rate from {{ chart.first.strftime('%B %d, %Y') }} to {{ chart.last.strftime('%B %d, %Y') }}. Lowest {{ '%.2f' | format(chart.low) }}%, highest {{ '%.2f' | format(chart.high) }}%.">
+<style>.axis{font-size:14px;fill:var(--mute)}@media(max-width:600px){.axis{font-size:24px}}</style>
+<g stroke="var(--line)"><line x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ chart.top }}" y2="{{ chart.top }}"/><line x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ chart.bottom }}" y2="{{ chart.bottom }}"/></g>
+<g class="axis">
+<text x="{{ chart.left - 10 }}" y="{{ chart.top }}" text-anchor="end" dominant-baseline="middle">{{ "%.2f" | format(chart.high) }}%</text>
+<text x="{{ chart.left - 10 }}" y="{{ chart.bottom }}" text-anchor="end" dominant-baseline="middle">{{ "%.2f" | format(chart.low) }}%</text>
+<text x="{{ chart.left }}" y="{{ chart.bottom + 28 }}">{{ chart.first.strftime("%b %d, %Y") }}</text>
+<text x="{{ chart.right }}" y="{{ chart.bottom + 28 }}" text-anchor="end">{{ chart.last.strftime("%b %d, %Y") }}</text>
+</g>
+<polyline points="{{ chart.points }}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+{% if chart.loan %}
+<line x1="{{ chart.loan[0] }}" x2="{{ chart.loan[0] }}" y1="{{ chart.top }}" y2="{{ chart.bottom }}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="{{ chart.loan[0] }}" cy="{{ chart.loan[1] }}" r="5" fill="var(--accent-fill)" stroke="var(--ink)" stroke-width="1.5"/>
+<text class="axis" x="{{ chart.loan[0] }}" y="{{ chart.top + 12 }}" text-anchor="middle" style="fill:var(--accent-ink);font-weight:700;stroke:var(--paper);stroke-width:6;paint-order:stroke">Your loan</text>
+{% endif %}
+<g id="guide" visibility="hidden"><line y1="{{ chart.top }}" y2="{{ chart.bottom }}" stroke="var(--mute)"/><circle r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/></g>
+</svg>
+<p class="small mute" id="reading" aria-live="polite" style="margin:4px 8px 6px;text-align:center">Move over the chart, or use the arrow keys, to read any week.</p></div>
+{% if loan %}
+<p class="note"><b>Your loan.</b> Week ending {{ loan.week.strftime("%B %d, %Y") }}: {{ "%.2f" | format(loan.rate) }}%. Today: {{ "%.2f" | format(loan.now) }}%. That is {{ points(loan.change) }}{{ " points" if loan.change else "" }}, or {{ loan.dollars | money(signed=True) }} a month on a {{ loan.amount | money }} 30-year loan.</p>
+{% endif %}
+{% if mortgage %}
+<div class="stats">
+<div><span>Your payment a month</span><b>{{ mortgage.payment | money }}</b><span>{{ mortgage.amount | money }} at {{ "%.2f" | format(mortgage.rate) }}%, {{ mortgage.years }} years</span></div>
+<div><span>Still owed, about</span><b>{{ mortgage.balance | money }}</b><span>after {{ mortgage.paid }} payments</span></div>
+<div><span>If you refinanced today</span><b>{{ mortgage.refinanced | money }}</b><span>{{ mortgage.difference | money(signed=True) }} a month at {{ "%.2f" | format(mortgage.now) }}%, before closing costs</span></div>
+</div>
+{% endif %}
+<script>
+(() => {
+  const svg = document.getElementById("chart"), guide = document.getElementById("guide"), out = document.getElementById("reading");
+  const weeks = {{ chart.hover | tojson }};
+  let at = weeks.length - 1;
+  const show = i => {
+    at = Math.max(0, Math.min(weeks.length - 1, i));
+    const [x, y, day, rate] = weeks[at];
+    guide.querySelector("line").setAttribute("x1", x); guide.querySelector("line").setAttribute("x2", x);
+    guide.querySelector("circle").setAttribute("cx", x); guide.querySelector("circle").setAttribute("cy", y);
+    guide.setAttribute("visibility", "visible");
+    out.textContent = "Week ending " + day + ": " + rate + "%";
+  };
+  const point = event => {
+    const box = svg.getBoundingClientRect(), x = (event.clientX - box.left) * {{ chart.width }} / box.width;
+    show(weeks.reduce((best, week, i) => Math.abs(week[0] - x) < Math.abs(weeks[best][0] - x) ? i : best, 0));
+  };
+  svg.addEventListener("pointermove", point);
+  svg.addEventListener("pointerdown", point);
+  svg.addEventListener("keydown", event => {
+    const to = {ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: weeks.length - 1}[event.key];
+    if (to !== undefined) { event.preventDefault(); show(to); }
+  });
+})();
+</script>
+{% if markets %}
+<h2>Markets and housing</h2>
+<div class="scroll"><table><tr><th>What</th><th class="n">Now</th><th class="n">In a year</th><th class="n">As of</th></tr>
+{% for m in markets %}
+<tr><td>{% if sample %}{{ m.name }}{% else %}<a href="{{ m.page }}" target="_blank" rel="noopener noreferrer">{{ m.name }}</a>{% endif %}</td><td class="n"><b>{{ m.value }}</b></td><td class="n">{{ m.move or "n/a" }}</td><td class="n">{{ m.as_of.strftime("%b %Y") }}</td></tr>
+{% endfor %}
+</table></div>
+{% endif %}
+<details class="fold"><summary>Moves, in points</summary>
+<div>
+<div class="scroll keys"><table><tr><th>Over</th>{% for row in latest %}<th class="n">{{ names[row.series] }}</th>{% endfor %}<th class="n">10-year Treasury</th><th class="n">Spread over it</th></tr>
+{% for weeks, label in periods.items() %}
+<tr><td>{{ label }}</td>{% for row in latest %}<td class="n">{{ points(row[change[weeks]]) }}</td>{% endfor %}<td class="n">{{ points(spread[weeks].treasury_change) if spread else "n/a" }}</td><td class="n">{{ points(spread[weeks].spread_change) if spread else "n/a" }}</td></tr>
+{% endfor %}
+</table></div>
+{% if spread %}
+<p class="small mute" style="margin-top:12px">Now: 30-year {{ "%.2f" | format(spread[1].rate_pct) }}% = 10-year Treasury {{ "%.2f" | format(spread[1].treasury_pct) }}% (average of the days the survey covers) + spread {{ "%.2f" | format(spread[1].spread) }}. Spread since {{ spread[1].range_from.strftime("%B %Y") }}: {{ "%.2f" | format(spread[1].spread_low) }} to {{ "%.2f" | format(spread[1].spread_high) }}, average {{ "%.2f" | format(spread[1].spread_avg) }}.</p>
+{% endif %}</div>
+</details>
+<details class="fold"><summary>In dollars, 30-year loan</summary>
+<div>
+<div class="scroll"><table><tr><th class="n">Loan</th><th class="n">A month now</th>{% for label in periods.values() %}<th class="n">vs {{ label }} ago</th>{% endfor %}<th class="n">+0.25 point</th></tr>
+{% for p in payments %}
+<tr><td class="n">{{ p.loan_amount | money }}</td><td class="n"><b>{{ p.monthly_payment | money }}</b></td>{% for weeks in periods %}<td class="n">{{ (p.monthly_payment - p[past[weeks]] if p[past[weeks]] is not none else none) | money(signed=True) }}</td>{% endfor %}<td class="n">{{ p.quarter_point_costs | money(signed=True) }}</td></tr>
+{% endfor %}
+</table></div></div>
+</details>
+{% if short %}
+<details class="fold"><summary>15 years against 30</summary>
+<div>
+<div class="scroll"><table><tr><th class="n">Loan</th><th class="n">30-year, a month</th><th class="n">15-year, a month</th><th class="n">30-year interest</th><th class="n">15-year interest</th></tr>
+{% for p in payments %}
+<tr><td class="n">{{ p.loan_amount | money }}</td><td class="n">{{ p.monthly_payment | money }}</td><td class="n">{{ short[p.loan_amount].monthly_payment | money }}</td><td class="n">{{ p.total_interest | money }}</td><td class="n">{{ short[p.loan_amount].total_interest | money }}</td></tr>
+{% endfor %}
+</table></div></div>
+</details>
+{% endif %}
+{% if lending %}
+<details class="fold"><summary>Are banks making apartment loans harder to get?</summary>
+<div>
+<div class="scroll"><table><tr><th>Survey</th><th class="n">Net share of banks tightening</th></tr>
+{% for row in lending %}
+<tr><td>{{ row.survey_date.strftime("%B %Y") }}</td><td class="n">{{ "%+.1f" | format(row.net_pct_tightening) }}%</td></tr>
+{% endfor %}
+</table></div>
+<p class="small mute" style="margin-top:12px">Loans on buildings of 5 units or more. Above 0, more banks tightened than eased.</p></div>
+</details>
+{% endif %}
+<p class="small mute">Monthly principal and interest, without tax, insurance or fees. The survey rate is for a one-family home with 20% down and strong credit: a 2 to 4 unit rental usually costs more, and 5 units or more is a commercial loan.{% if not sample %} Sources: Freddie Mac, Primary Mortgage Market Survey (<a href="{{ sources['MORTGAGE30US'] }}">30-year on FRED</a>); Federal Reserve Board, <a href="{{ sources['DGS10'] }}">10-year Treasury</a> and <a href="{{ sources['SUBLPDRCSM'] }}">Senior Loan Officer Opinion Survey</a>; all via FRED, Federal Reserve Bank of St. Louis.{% endif %}</p>
+<details class="fold"><summary>Checks</summary>
+<div>
+<div class="scroll stack"><table><tr><th>Check</th><th>Answer</th><th>Why</th></tr>
+{% for check in checks %}<tr><td><b>{{ check.name }}</b></td><td><span class="status-{{ check.status }}">{{ {"pass": "Pass", "warn": "Watch", "unknown": "Not checked"}[check.status] }}</span></td><td>{{ check.note }}</td></tr>{% endfor %}</table></div></div>
+</details>
+{% endblock %}

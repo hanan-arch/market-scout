@@ -1,0 +1,19 @@
+name: Mercedes GLE 350
+make: Mercedes
+model: GLE 350
+exclude: []
+max_effective_pct: 1.0     # about 1% of MSRP per month, all-in, is a fair deal
+standout_pct: 0.78         # a signed deal at this level is the one to beat
+min_miles_per_year: 7500
+regions: []
+allow_demo: true
+window_minutes: 75
+wanted_colors: []          # e.g. [green]: shown even when the price is too high
+wanted_words: []           # e.g. [night package]
+tax_rate:                  # e.g. 0.066, to estimate prices posted before tax
+benchmark:                 # invented example of a signed deal; put yours in a private copy
+  msrp: 66000
+  monthly: 399
+  due_at_signing: 3000
+  term_months: 24
+model_years: [2026, 2027]  # for recalls and fuel economy

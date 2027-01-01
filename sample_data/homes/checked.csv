@@ -1,0 +1,7 @@
+address,city,check,status,note
+103 Sample St,New Rochelle,Legal units,pass,The certificate says 2 units
+103 Sample St,New Rochelle,Condition,warn,"Kitchens from the 1990s, new boiler"
+103 Sample St,New Rochelle,Open violations,pass,None open
+103 Sample St,New Rochelle,Flood zone,pass,Zone X
+103 Sample St,New Rochelle,Street View,pass,"Quiet block, houses kept up"
+765 Fictional Pl,New Rochelle,Legal units,fail,"The certificate says 3 units, the listing says 4"

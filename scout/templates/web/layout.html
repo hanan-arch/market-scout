@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block style %}
+.card{padding:14px 16px;margin:10px 0}
+.card h2{margin:0;font-size:16px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.row b{flex:1 1 180px;overflow-wrap:anywhere}
+.row form{display:contents}
+button,.button{font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--paper);color:var(--ink);text-decoration:none;cursor:pointer}
+button:hover,.button:hover{background:var(--mist);border-color:var(--ink)}
+.main{background:var(--accent-fill);border-color:var(--accent-fill);font-weight:700}
+.main:hover{background:var(--accent);border-color:var(--accent)}
+button:disabled,button:disabled:hover{background:var(--mist);border-color:var(--line);color:var(--mute);cursor:not-allowed}
+input,select{font:inherit;width:100%;min-height:32px;padding:5px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--paper);color:var(--ink)}
+input[aria-invalid]{border-color:var(--bad);background:var(--bad-soft)}
+label{display:block;font-weight:600;font-size:12.5px;margin-bottom:3px}
+h2 .plain{text-decoration:none}h2 .plain:hover{text-decoration:underline}
+.tool{padding:9px 16px;margin:0 0 16px}.tool .fold{margin-top:10px}.tool .fold>:last-child{margin-bottom:0}
+.switch{display:flex;gap:4px;background:var(--mist);border-radius:12px;padding:4px}
+.switch a{display:flex;align-items:center;min-height:28px;padding:0 11px;border-radius:7px;font-size:12.5px;font-weight:600;text-decoration:none;color:var(--mute)}
+.switch a[aria-current]{background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+.fields{clear:both;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 18px}
+.hint,.error{font-size:12px;line-height:1.45;margin:5px 0 0;color:var(--mute)}.error{color:var(--bad)}
+.note.error{color:var(--bad);font-size:14px}
+.top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:4px}
+.reports{display:flex;flex-wrap:wrap;gap:8px 24px;padding-top:9px;border-top:1px solid var(--line);font-size:12.5px}
+.reports span{color:var(--mute)}.reports a{font-weight:600}
+fieldset{min-width:0}
+legend{float:left;width:100%;font-size:15px;font-weight:700;letter-spacing:-.02em;padding:0;margin:0 0 10px}
+.save{position:sticky;bottom:0;display:flex;gap:12px;align-items:center;padding:12px 0;background:var(--mist);border-top:1px solid var(--line)}
+/* decisions: one compact line per building */
+.list{overflow:hidden;margin:12px 0}
+.decision{display:grid;grid-template-columns:minmax(0,1.3fr) 118px 112px minmax(0,1fr) 70px;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
+.decision:last-child{border-bottom:0}
+.decision b{overflow-wrap:anywhere;line-height:1.35}
+.said{grid-column:span 3;overflow-wrap:anywhere}
+@media(max-width:600px){
+.card{padding:12px}
+.decision{grid-template-columns:130px minmax(0,1fr);padding:10px 12px}
+.decision b{grid-column:1/-1}.decision button{grid-column:1/-1}
+input,select{font-size:16px}button,.button{min-height:38px}
+.row b{flex-basis:100%}
+.row .button,.row button{flex:1 1 auto}
+.save button{flex:1}}
+{% endblock %}
+{% block body %}
+{% for category, message in get_flashed_messages(with_categories=true) %}<div class="note {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>{% endfor %}
+{% block page %}{% endblock %}
+<script>
+document.addEventListener("submit", event => {
+  const button = event.submitter;
+  if (button && button.dataset.busy) { button.textContent = button.dataset.busy; setTimeout(() => button.disabled = true); }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,9 @@
+name: BMW X5
+make: BMW
+model: X5 xDrive40i
+max_monthly: 900
+max_effective_pct: 1.05
+min_miles_per_year: 10000
+regions: [NJ, NY, CT, PA]
+allow_demo: false
+window_minutes: 75

@@ -1,0 +1,7 @@
+version: 2
+sources:
+  - name: raw_cars
+    schema: raw
+    tables:
+      - name: lease_offers
+        description: Every lease offer the agent has read, including the ones it skipped.

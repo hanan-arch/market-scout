@@ -1,0 +1,21 @@
+name: Mercedes GLE 450
+make: Mercedes
+model: GLE 450
+variants: [GLE 450e, GLE 450 e]          # the plug-in hybrid counts too
+exclude: [GLE 450 Coupe, GLE 450e Coupe, GLE 450 4MATIC Coupe]
+cheap_variants: [GLE 450 Coupe]          # one line, only at the standout level
+max_effective_pct: 1.0     # about 1% of MSRP per month, all-in, is a fair deal
+standout_pct: 0.78         # a signed deal at this level is the one to beat
+min_miles_per_year: 7500
+regions: []
+allow_demo: true
+window_minutes: 75
+wanted_colors: []          # e.g. [green]: shown even when the price is too high
+wanted_words: []           # e.g. [night package]
+tax_rate:                  # e.g. 0.066, to estimate prices posted before tax
+benchmark:                 # invented example of a signed deal; put yours in a private copy
+  msrp: 82000
+  monthly: 499
+  due_at_signing: 3500
+  term_months: 24
+model_years: [2026, 2027]  # for recalls and fuel economy

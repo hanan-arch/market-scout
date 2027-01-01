@@ -1,0 +1,8 @@
+{
+  "years": [2026],
+  "recalls": [{"year": 2026, "campaign": "00V000000", "part": "SAMPLE COMPONENT",
+               "summary": "This recall is invented to show how one looks.", "park": false}],
+  "economy": [{"year": 2026, "model": "", "mpg": 22, "fuel_cost": 2900, "electric_miles": 0}],
+  "loan": {"rate": 7.0, "period": "invented"},
+  "missing": []
+}

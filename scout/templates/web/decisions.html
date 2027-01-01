@@ -1,0 +1,29 @@
+{% extends "web/layout.html" %}
+{% block title %}Decisions{% endblock %}
+{% block section %}decisions{% endblock %}
+{% block page %}
+<h1>Decisions</h1>
+<p class="mute">Type the rent for the whole building if you know it: the income is then worked out from your number. A building with a decision leaves the top list on the next run. Choose "No decision" to bring it back.</p>
+{% if top %}<div class="box list">
+{% for d in top %}
+<form method="post" class="decision">
+  <input type="hidden" name="address" value="{{ d.address }}"><input type="hidden" name="city" value="{{ d.city }}">
+  <b>{{ d.address }}, {{ d.city }} <span class="pill {{ d.verdict }}">{{ d.verdict }}</span></b>
+  <select name="decision" aria-label="Decision for {{ d.address }}"><option value="">No decision</option>
+    {% for choice in choices %}<option value="{{ choice }}">{{ choice }}</option>{% endfor %}</select>
+  <input name="rent" inputmode="numeric" aria-label="Monthly rent for {{ d.address }}" placeholder="Rent / month" value="{{ rents.get((d.address, d.city), '') }}">
+  <input name="note" aria-label="Note for {{ d.address }}" placeholder="Note" maxlength="200">
+  <button class="main">Save</button>
+</form>
+{% endfor %}</div>
+{% else %}<div class="empty"><b>No buildings to decide on yet</b><p>Run the real estate project once, then its top buildings show up here.</p><a class="button main" href="{{ url_for('home') }}">Go to Overview</a></div>{% endif %}
+{% if decided %}<h2>Already decided</h2>
+<div class="box list">
+{% for row in decided %}
+<form method="post" class="decision">
+  <input type="hidden" name="address" value="{{ row.address }}"><input type="hidden" name="city" value="{{ row.city }}">
+  <b>{{ row.address }}, {{ row.city }}</b><span class="mute said">{{ row.decision }}{% if row.note %}: {{ row.note }}{% endif %}</span>
+  <button name="decision" value="">Remove</button>
+</form>
+{% endfor %}</div>{% endif %}
+{% endblock %}

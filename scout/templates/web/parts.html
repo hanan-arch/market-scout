@@ -1,0 +1,35 @@
+{# Run buttons and the car form, shared by the overview, the tool pages and settings. #}
+{% macro runs(card, settings=true) %}
+{% for config in card.configs %}
+<div class="row"><b>{{ config.label }}</b>
+  {% if card.key == "rates" %}<a class="button" href="{{ url_for('my_loan') }}">Your loan</a>{% endif %}
+  {% if settings %}<a class="button" href="{{ url_for('edit', project=card.key, name=config.file) }}" aria-label="Change settings for {{ config.label if card.key == 'cars' else card.title }}">Change settings</a>{% endif %}
+  <form method="post" action="{{ url_for('run', project=card.key, name=config.file) }}">
+    <button name="data" value="sample" data-busy="Running...">Try sample data</button>
+    {% set mine = "Run saved listings" if card.key == "homes" else "Run on my feed" %}
+    {% if card.saved %}
+    {% if card.ready %}<button name="data" value="saved" data-busy="Running...">{{ mine }}</button>
+    <button class="main" name="data" value="real" data-busy="Running...">Run</button>
+    {% else %}<button class="main" name="data" value="saved" data-busy="Running...">{{ mine }}</button>{% endif %}
+    {% else %}<button class="main" name="data" value="real" data-busy="Running..." {% if not card.ready %}disabled{% endif %}>Run</button>{% endif %}
+  </form></div>
+{% endfor %}
+{% endmacro %}
+
+{% macro add_car() %}
+<form class="row" method="post" action="{{ url_for('add_car') }}">
+  <div style="flex:1 1 140px"><label for="make">Make</label><input id="make" name="make" required></div>
+  <div style="flex:1 1 140px"><label for="model">Model</label><input id="model" name="model" required></div>
+  <button style="align-self:flex-end">Add a car</button>
+</form>
+{% endmacro %}
+
+{% macro status(card) %}
+{% if card.saved %}<span class="pill good">Ready: your {{ "saved listings" if card.key == "homes" else "private feed" }}</span>
+{% elif card.ready %}<span class="pill good">Ready for real data</span>
+{% else %}<span class="pill warn">{{ "No listings yet" if card.key == "homes" else "No live feed" }}</span>{% endif %}
+{% endmacro %}
+
+{% macro setup(card) %}
+{% if not card.ready and not card.saved %}<p class="small mute">{{ "No saved listings or listing service yet." if card.key == "homes" else "No live feed is connected yet." }} Sample data works now. <a href="{{ url_for('how_to_connect', project=card.key) }}">How to connect one</a></p>{% endif %}
+{% endmacro %}

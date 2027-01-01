@@ -1,0 +1,13 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: listings
+        description: One row per listing, per site, per day. Written by scout/homes/flow.py.
+      - name: public_records
+        description: What the New Jersey and New York City records say. Written by scout/homes/flow.py.
+      - name: decisions
+        description: What the team decided, from decisions.csv. Written by scout/homes/flow.py.
+      - name: hand_checks
+        description: What a person looked up, from checked.csv. Written by scout/homes/flow.py.

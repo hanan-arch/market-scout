@@ -1,0 +1,181 @@
+{% extends "web/layout.html" %}
+{% block title %}All buildings{% endblock %}
+{% block section %}buildings{% endblock %}
+{% block style %}
+{{ super() }}
+main{max-width:1180px}.bar nav{max-width:1180px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 10px;padding:12px 14px;margin:12px 0}
+.filters .tick{display:flex;align-items:center;gap:7px;align-self:end;min-height:32px;margin:0}
+.filters input[type=checkbox]{width:16px;min-height:16px;margin:0}
+.towns{max-width:520px;max-height:178px;overflow:auto;margin-bottom:10px}
+.towns td{padding-top:2px;padding-bottom:2px;vertical-align:middle}
+.towns button{min-height:24px;padding:0 6px;border:0;background:none;text-decoration:underline}
+.towns tr{cursor:pointer}.towns tr.picked td,.towns tr.picked td:first-child{background:var(--accent-soft)}
+.actions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 8px}
+.all{font-size:12.5px}.all th,.all td{padding:6px 6px}
+.all th button{font:inherit;color:inherit;border:0;background:none;padding:0;min-height:0;cursor:pointer}
+.all th[aria-sort] button{color:var(--ink);font-weight:800}
+.all th[aria-sort=ascending] button::after{content:" \2191"}.all th[aria-sort=descending] button::after{content:" \2193"}
+.all td:first-child{min-width:170px;overflow-wrap:anywhere}
+.all td span{display:block;font-size:11.5px;color:var(--mute)}
+.all td .pill{display:inline-block;font-size:11px}.all td .status-warn{color:var(--accent-ink);font-weight:600}
+.all select{width:96px;padding:3px 6px}
+.sorter{display:none}
+@media(max-width:900px){
+.sorter{display:flex;gap:8px;align-items:center}.sorter label{margin:0;white-space:nowrap}
+.cards.scroll{background:none;border:0;box-shadow:none;overflow:visible}
+.cards table,.cards tbody{display:block}.cards thead{display:none}
+.cards tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.cards td{display:block;border:0;padding:0;text-align:left}
+.cards td:first-child{grid-column:1/-1;position:static}
+.cards td[data-label]::before{content:attr(data-label);display:block;font-size:11px;color:var(--mute)}
+.all select{width:100%}
+}
+{% endblock %}
+{% block page %}
+<h1>All buildings</h1>
+{% if rows is none %}
+<div class="empty"><b>No buildings yet</b><p>Run the real estate project once, then every building it priced shows up here.</p><a class="button main" href="{{ url_for('tool', project='homes') }}">Go to Real estate</a></div>
+{% else %}
+<p class="mute">Every building the last run priced. Cash-on-cash and cash flow are at our max, after the mortgage.</p>
+{% if data == "sample" %}<div class="note"><b>Sample data.</b> These buildings are made up, so decisions are off.</div>{% endif %}
+
+<details class="fold" open><summary>By town <span>choose a town to filter</span></summary>
+<div class="scroll towns"><table><tr><th>Town</th><th class="n">Buildings</th><th class="n">Low offer or better</th></tr>
+{% for t in towns %}<tr data-pick="{{ t.name }}"><td><button type="button" aria-pressed="false">{{ t.name }}</button></td><td class="n">{{ t.count }}</td><td class="n">{{ t.good }}</td></tr>{% endfor %}</table></div>
+</details>
+
+<form class="box filters" id="filters" autocomplete="off">
+  <div><label for="street">Street</label><input id="street" type="search" placeholder="Search"></div>
+  <div><label for="town">Town</label><select id="town"><option value="">All towns</option>
+    {% for t in towns | sort(attribute="name") %}<option>{{ t.name }}</option>{% endfor %}</select></div>
+  <div><label for="verdict">Verdict</label><select id="verdict">
+    <option value="good">Hide Pass</option><option value="">All</option><option>Pursue</option><option>Low offer</option><option>Pass</option></select></div>
+  <div><label for="units-from">Units from</label><input id="units-from" type="number" min="1" inputmode="numeric"></div>
+  <div><label for="units-to">Units to</label><input id="units-to" type="number" min="1" inputmode="numeric"></div>
+  <div><label for="asking">Max asking price</label><input id="asking" type="number" min="0" step="50000" inputmode="numeric"></div>
+  <label class="tick"><input id="posted" type="checkbox"> Posted rent only</label>
+  <label class="tick"><input id="free" type="checkbox"> No rent control</label>
+</form>
+
+<div class="actions">
+  <b id="count" role="status"></b>
+  <span class="sorter"><label for="sort">Sort by</label><select id="sort"></select></span>
+  <form method="post" action="{{ url_for('download_buildings') }}" id="csv">
+    <input type="hidden" name="data" value="{{ data }}"><input type="hidden" name="keys">
+    <button>Download CSV</button>
+  </form>
+</div>
+
+<div class="scroll cards"><table class="all">
+<thead><tr>
+{% for name, label, number in [("address", "Building", false), ("units", "Units", true), ("asking", "Asking", true), ("max", "Our max", true), ("below", "Below asking", true), ("verdict", "Verdict", false), ("coc", "Cash on cash", true), ("flow", "Cash flow / mo", true), ("checks", "Checks passed", true), ("days", "Days listed", true), ("minutes", "Min to Midtown", true)] %}
+<th{% if number %} class="n"{% endif %} data-sort="{{ name }}" data-number="{{ 'yes' if number else '' }}"><button type="button">{{ label }}</button></th>
+{% endfor %}
+{% if data == "real" %}<th>Decision</th>{% endif %}
+</tr></thead>
+<tbody>
+{% for r in rows %}
+<tr data-key="{{ r.key }}" data-town="{{ r.city }}" data-assumed="{{ 'yes' if r.rent_assumed else '' }}" data-control="{{ 'yes' if r.rent_controlled else '' }}"
+ data-address="{{ r.address }}" data-units="{{ r.units }}" data-asking="{{ r.asking }}" data-max="{{ r.max_offer if r.max_offer is not none }}" data-below="{{ r.below_asking if r.below_asking is not none }}" data-verdict="{{ r.verdict }}" data-coc="{{ r.cash_on_cash if r.cash_on_cash is not none }}" data-flow="{{ r.cash_flow if r.cash_flow is not none }}" data-checks="{{ r.checks_passed }}" data-days="{{ r.days_listed if r.days_listed is not none }}" data-minutes="{{ r.minutes }}">
+<td>{% if r.link and r.link.startswith(("https://", "http://")) %}<a href="{{ r.link }}" target="_blank" rel="noopener noreferrer"><b>{{ r.address }}</b></a>{% else %}<b>{{ r.address }}</b>{% endif %}
+<span>{{ r.city }}, rent {{ r.rent }}{% if r.rent_controlled %}, rent controlled{% endif %}</span>{% if r.warning %}<span class="status-warn">{{ r.warning }}</span>{% endif %}</td>
+<td class="n" data-label="Units">{{ r.units }}</td>
+<td class="n" data-label="Asking">{{ "${:,.0f}".format(r.asking) }}</td>
+<td class="n" data-label="Our max">{{ "${:,.0f}".format(r.max_offer) if r.max_offer is not none else "No price" }}</td>
+<td class="n" data-label="Below asking">{{ "{:.0%}".format(r.below_asking) if r.below_asking is not none else "n/a" }}</td>
+<td data-label="Verdict"><span class="pill {{ r.verdict }}">{{ r.verdict }}</span></td>
+<td class="n" data-label="Cash on cash">{{ "{:.1%}".format(r.cash_on_cash) if r.cash_on_cash is not none else "n/a" }}</td>
+<td class="n" data-label="Cash flow / mo">{% if r.cash_flow is none %}n/a{% else %}{{ "-" if r.cash_flow < 0 }}${{ "{:,.0f}".format(r.cash_flow | abs) }}{% endif %}</td>
+<td class="n" data-label="Checks passed">{{ r.checks_passed }}</td>
+<td class="n" data-label="Days listed">{{ r.days_listed if r.days_listed is not none else "n/a" }}</td>
+<td class="n" data-label="Min to Midtown">{{ r.minutes }}</td>
+{% if data == "real" %}<td data-label="Decision"><select class="decide" data-address="{{ r.address }}" data-city="{{ r.city }}" aria-label="Decision for {{ r.address }}">
+<option value="">None</option>{% for choice in choices %}<option{% if choice == r.decision %} selected{% endif %}>{{ choice }}</option>{% endfor %}</select></td>{% endif %}
+</tr>
+{% endfor %}
+</tbody></table></div>
+<div class="empty" id="nothing" hidden><b>No building matches</b><p>Loosen a filter, or choose "All" under Verdict to include the ones we would pass on.</p></div>
+
+<script>
+const field = id => document.getElementById(id);
+const body = document.querySelector(".all tbody");
+const rows = [...body.rows];                       // in the order of the run: best first
+const heads = [...document.querySelectorAll("th[data-sort]")];
+const order = {Pursue: 1, "Low offer": 2, Pass: 3};
+
+function matches(row) {
+  const d = row.dataset, verdict = field("verdict").value;
+  return (!field("town").value || d.town === field("town").value)
+    && (!verdict || (verdict === "good" ? d.verdict !== "Pass" : d.verdict === verdict))
+    && (!field("units-from").value || +d.units >= +field("units-from").value)
+    && (!field("units-to").value || +d.units <= +field("units-to").value)
+    && (!field("asking").value || +d.asking <= +field("asking").value)
+    && (!field("posted").checked || !d.assumed)
+    && (!field("free").checked || !d.control)
+    && d.address.toLowerCase().includes(field("street").value.trim().toLowerCase());
+}
+
+function filter() {
+  let shown = 0;
+  for (const row of rows) { row.hidden = !matches(row); shown += !row.hidden; }
+  field("count").textContent = `${shown} of ${rows.length} buildings`;
+  field("nothing").hidden = shown > 0;
+  for (const line of document.querySelectorAll("[data-pick]")) {
+    const picked = line.dataset.pick === field("town").value;
+    line.classList.toggle("picked", picked);
+    line.querySelector("button").setAttribute("aria-pressed", picked);
+  }
+}
+
+function sort(head, down) {
+  const name = head.dataset.sort;
+  const value = row => name === "verdict" ? order[row.dataset[name]]
+    : head.dataset.number ? (row.dataset[name] === "" ? null : +row.dataset[name]) : row.dataset[name];
+  const sorted = [...rows].sort((a, b) => {
+    const x = value(a), y = value(b);
+    if (x === null || y === null) return (x === null) - (y === null);     // no value goes last, both ways
+    return (typeof x === "string" ? x.localeCompare(y, undefined, {numeric: true}) : x - y) * (down ? -1 : 1);
+  });
+  body.append(...sorted);
+  heads.forEach(h => h.removeAttribute("aria-sort"));
+  head.setAttribute("aria-sort", down ? "descending" : "ascending");
+}
+
+for (const head of heads) {
+  head.querySelector("button").addEventListener("click", () => sort(head, head.getAttribute("aria-sort") === "ascending"));
+  for (const [down, words] of [[false, "low to high"], [true, "high to low"]])
+    field("sort").add(new Option(`${head.textContent.trim()}, ${words}`, `${head.dataset.sort} ${down ? "down" : ""}`));
+}
+field("sort").prepend(new Option("Best first", ""));
+field("sort").value = "";
+field("sort").addEventListener("change", () => {
+  const [name, down] = field("sort").value.split(" ");
+  if (name) sort(heads.find(h => h.dataset.sort === name), !!down);
+  else { body.append(...rows); heads.forEach(h => h.removeAttribute("aria-sort")); }
+});
+
+field("filters").addEventListener("input", filter);
+field("filters").addEventListener("submit", event => event.preventDefault());
+for (const line of document.querySelectorAll("[data-pick]"))
+  line.addEventListener("click", () => {
+    field("town").value = field("town").value === line.dataset.pick ? "" : line.dataset.pick;
+    filter();
+  });
+
+field("csv").addEventListener("submit", () => {
+  field("csv").elements.keys.value = [...body.rows].filter(row => !row.hidden).map(row => row.dataset.key).join(" ");
+});
+
+body.addEventListener("change", async event => {
+  const select = event.target.closest(".decide");
+  if (!select) return;
+  const form = new URLSearchParams({address: select.dataset.address, city: select.dataset.city, decision: select.value});
+  const reply = await fetch("{{ url_for('decide_from_table') }}", {method: "POST", body: form}).catch(() => null);
+  field("count").textContent = reply && reply.ok
+    ? `Saved for ${select.dataset.address}. The next run uses it.` : `Not saved for ${select.dataset.address}. Try again.`;
+});
+filter();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "web/layout.html" %}
+{% block title %}No report yet{% endblock %}
+{% block page %}
+<div class="empty"><b>No report here yet</b><p>Run the project once, with sample data if you only want to look.</p><a class="button main" href="{{ url_for('home') }}">Go to Overview</a></div>
+{% endblock %}

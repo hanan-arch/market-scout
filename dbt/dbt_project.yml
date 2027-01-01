@@ -1,0 +1,66 @@
+name: market_scout
+version: "1.0.0"
+config-version: 2
+profile: market_scout
+model-paths: [models]
+seed-paths: [seeds]
+macro-paths: [macros]
+test-paths: [tests]
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  market_scout:
+    homes:
+      staging: {+materialized: view}
+      intermediate: {+materialized: view}
+      marts: {+materialized: table}
+    cars:
+      staging: {+materialized: view}
+      marts: {+materialized: table}
+    rates:
+      staging: {+materialized: view}
+      marts: {+materialized: table}
+
+vars:
+  # Defaults. configs/ can override these, and so can the settings page.
+  loan_amounts: [300000, 500000, 750000]
+  # Income
+  vacancy_rate: 0.05
+  tax_growth: 0.03              # budget next year's tax bill, not last year's
+  partial_tax_ratio: 0.35       # a bill under 35% of the town's usual one is not the full bill
+  management_rate: 0.05
+  unposted_rent_ratio: 0.82     # no rent posted: assume today's rents are 18% under market
+  # What we need the building to earn
+  target_cap_rate: 0.07
+  target_cash_on_cash: 0.06
+  target_yield_on_cost: 0.075   # after renovation, at market rents
+  renovation_per_unit: 15000
+  repair_reserve_per_unit: 5000
+  flood_insurance: 6000         # a year, for a building in a flood zone
+  sold_price_cap: 1.1           # never offer more than this times what similar buildings sold for
+  # Five years against an index fund
+  index_return: 0.08
+  price_growth: 0.02
+  income_growth: 0.03           # rents and costs grow together
+  selling_cost_rate: 0.06
+  renovation_value_kept: 0.8    # $1 of work adds 80 cents to the sale price
+  # Checks
+  min_gross_yield: 0.095        # yearly rent at market, as a share of the asking price
+  max_days_listed: 120
+  max_minutes_to_midtown: 40
+  min_debt_cover: 1.2           # income over mortgage at our max; under this is "watch"
+  max_violations: 10            # this many open violations is "watch"; this many hazardous ones is "fail"
+  seller_waiting_days: 90       # listed this long: the seller has probably grown more flexible
+  # The bad and good year cases
+  bad_year_rent_factor: 0.9     # rents 10% lower
+  bad_year_cost_factor: 1.1     # costs 10% higher
+  rent_controlled_increase: 1.05   # the good year where rent control stops a jump to market
+  # Negotiation
+  opening_offer_ratio: 0.94
+  offer_step: 5000
+  # Verdicts: our maximum as a share of the asking price
+  pursue_ratio: 0.85
+  low_offer_ratio: 0.70
+  # Today's survey rate -> what an investor actually pays
+  investor_rate_spread: 0.50

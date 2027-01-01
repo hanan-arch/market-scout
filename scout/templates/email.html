@@ -1,0 +1,42 @@
+{# Mail apps drop style sheets and CSS variables, so this page uses tables and inline styles only. #}
+{% set ink, mute, line, paper, gold = "#0b1b3a", "#5d6882", "#e4e8ef", "#f5f7fa", "#f5c537" %}
+{% set tones = {"good": ("#14784a", "#e6f6ee"), "warn": ("#7a5a00", "#fdf1c7"), "bad": ("#c02a30", "#fdecec"), "plain": ("#3b4863", "#e4e8ef")} %}
+{% set table = 'role="presentation" width="100%" cellpadding="0" cellspacing="0"' | safe %}
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>{{ message.subject }}</title></head>
+<body style="margin:0;background:{{ paper }}">
+<div style="display:none;max-height:0;overflow:hidden">{{ message.summary }}</div>
+<table {{ table }} style="background:{{ paper }};font-family:Figtree,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:{{ ink }}"><tr><td align="center" style="padding:16px 6px">
+<table {{ table }} style="max-width:620px;background:#ffffff;border-radius:12px;overflow:hidden">
+<tr><td style="background:{{ ink }};border-top:5px solid {{ gold }};padding:20px 16px 22px">
+  <div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{ gold }};margin-bottom:10px">Market scout</div>
+  <div style="font-size:23px;line-height:1.25;font-weight:800;color:#ffffff">{{ message.headline }}</div>
+  <div style="font-size:14px;line-height:1.5;color:#cfd6e2;margin-top:8px">{{ message.summary }}</div>
+</td></tr>
+{% for section in message.sections %}
+<tr><td style="padding:24px 16px 0">
+  <div style="font-size:17px;font-weight:700">{{ section.title }}</div>
+  {% if section.intro %}<div style="font-size:14px;line-height:1.5;color:{{ mute }};margin-top:4px">{{ section.intro }}</div>{% endif %}
+  {% for card in section.cards %}
+  <table {{ table }} style="border:1px solid {{ line }};border-radius:12px;margin-top:14px"><tr><td style="padding:16px 14px">
+    <table {{ table }}><tr>
+      <td valign="top"><div style="font-size:17px;font-weight:700;line-height:1.3">{{ card.title }}</div>
+      {% if card.subtitle %}<div style="font-size:13px;line-height:1.5;color:{{ mute }};margin-top:2px">{{ card.subtitle }}</div>{% endif %}</td>
+      {% if card.tag %}<td align="right" valign="top" style="padding-left:12px"><span style="display:inline-block;white-space:nowrap;background:{{ tones[card.tone][1] }};color:{{ tones[card.tone][0] }};font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px">{{ card.tag }}</span></td>{% endif %}
+    </tr></table>
+    {% if card.figures %}<table {{ table }} style="margin:12px 0 8px;background:{{ paper }};border-radius:8px"><tr>
+      {% for label, value in card.figures %}<td valign="top" style="padding:9px 8px"><div style="font-size:12px;color:{{ mute }}">{{ label }}</div><div style="font-size:16px;font-weight:700">{{ value }}</div></td>{% endfor %}
+    </tr></table>{% endif %}
+    {% for label, text in card.lines %}<div style="font-size:14px;line-height:1.5;margin-top:5px"><b>{{ label }}</b>&nbsp; {{ text }}</div>{% endfor %}
+    {% if card.link %}<div style="margin-top:14px"><a href="{{ card.link }}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:{{ gold }};color:{{ ink }};font-size:13px;font-weight:700;text-decoration:none;padding:9px 16px;border-radius:8px">{{ card.link_text }}</a></div>{% endif %}
+  </td></tr></table>
+  {% endfor %}
+  {% if section.rows %}<table {{ table }} style="margin-top:8px">
+    {% for bold, rest in section.rows %}<tr><td style="padding:9px 0;border-bottom:1px solid {{ line }};font-size:14px;line-height:1.5"><b>{{ bold }}</b>{% if rest %}<br><span style="color:{{ mute }}">{{ rest }}</span>{% endif %}</td></tr>{% endfor %}
+  </table>{% endif %}
+</td></tr>
+{% endfor %}
+<tr><td style="padding:24px 16px;font-size:12px;line-height:1.5;color:{{ mute }}">{{ message.footer }}</td></tr>
+</table></td></tr></table>
+</body></html>
