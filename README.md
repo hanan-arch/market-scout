@@ -1,11 +1,57 @@
 # market-scout
 
-Three small data products for three real decisions: which small building to buy, which car to lease, and what this
-week's mortgage rate does to both. Each one collects data, checks it, applies rules you can read, and ends in one report
-that can be sent to Slack or email.
+**Stop checking listing pages and rate news by hand.** You say what you are looking for once, and market-scout tells you
+what is worth your time, and why.
 
-Python collects. [dbt](https://www.getdbt.com/) on [DuckDB](https://duckdb.org/) models and tests. Flask serves a small
-settings page. It all runs on your own computer, with no server and no cloud account.
+| You want to | You give it | You get back |
+|---|---|---|
+| Find your next investment building | towns, price range, units and the return you need | a ranked list, the most you should pay for each, 18 checks and questions for the broker |
+| Lease your next car | the car, your monthly limit and states | each deal that fits, its true monthly cost and what to ask before you call |
+| Know where your mortgage stands | the day, amount and rate of your loan | what you pay, what you still owe and what refinancing would change |
+
+![Top deals](docs/homes_brief.png)
+
+Open any building for the full analysis: income and every expense, cash needed, returns, the 18 checks and three cases.
+
+![One building, in full](docs/deal_analysis.png)
+
+**Car leases**
+
+![Car leases](docs/cars_alert.png)
+
+**Mortgage**
+
+![Mortgage rates](docs/rates.png)
+
+## Where the data comes from
+
+**This project does not scrape websites.** It reads data you are allowed to have, checks it and does the math.
+
+| Project | Out of the box | For your own real data |
+|---|---|---|
+| Mortgage rates | live from FRED, the Federal Reserve's public data, no key | nothing to set up |
+| Real estate | invented sample buildings | a `listings.csv` file you save, or the RentCast API with a free key |
+| Car leases | invented sample posts | a `lease_feed.json` file, or a forum RSS feed you have permission to read |
+
+The two files are written by a **collector you run yourself**, which is not part of this repo. It can be you with a
+spreadsheet, or an AI agent on a daily schedule that opens pages in a browser and writes the file. [prompts/](prompts/README.md)
+has ready prompts for that. Many sites ban automated reading, so check their terms first.
+
+```
+your collector  ->  inbox/*.csv or *.json  ->  Python loads  ->  DuckDB  ->  dbt models and tests  ->  pages and reports
+FRED API        --------------------------->  Python loads
+```
+
+## How it tells you
+
+Open the app on your computer to see the results. It can also **send them to you** by email or Slack: add
+`--notify email` or `--notify slack` to a scheduled run. This is off until you add your mail account or webhook to `.env`.
+See [schedule and messages](docs/schedule.md).
+
+## How it is built
+
+Python collects. [dbt](https://www.getdbt.com/) on [DuckDB](https://duckdb.org/) models and tests. A small Flask app on your
+own computer shows the results and edits the settings. No server and no cloud account.
 
 ```mermaid
 flowchart LR
@@ -32,13 +78,11 @@ More detail: [how it is built](docs/architecture.md), [the dbt project](docs/dbt
 
 | Project | Question it answers | Real source | What is interesting inside |
 |---|---|---|---|
-| [Real estate deal desk](docs/homes.md) | What is the most I should pay for this building? | RentCast API, free key, or your own files | Offer price solved backwards from the return I need, 18 checks per building, a five-year comparison with an index fund, a hard limit on API requests |
-| [Car lease agent](docs/cars.md) | Did a lease worth calling about just get posted? | A forum RSS feed you have permission to read, or your own file | Refuses a post when it cannot tell which car a number belongs to, shows each deal once, names the hours it could not read |
+| [Real estate deal desk](docs/homes.md) | What is the most I should pay for this building? | `listings.csv` or RentCast API | Offer price solved backwards from the return I need, 18 checks per building, a five-year comparison with an index fund, a hard limit on API requests |
+| [Car lease agent](docs/cars.md) | Did a lease worth calling about just get posted? | `lease_feed.json` or an RSS feed | Refuses a post when it cannot tell which car a number belongs to, shows each deal once, names the hours it could not read |
 | [Mortgage rates ETL](docs/rates.md) | Did the rate move because of Treasuries or lenders, and what does it cost? | FRED, no key | Safe to re-run, takes late revisions, splits a move into Treasury and spread, feeds the deal desk |
 
 I started these as AI-assisted routines I ran for myself. This repo is the cleaned-up, tested version.
-
-![Daily deal brief](docs/homes_brief.png)
 
 ## Quick start
 
@@ -79,8 +123,7 @@ make web                       # then open http://127.0.0.1:8321
 
 ![Settings page](docs/settings.png)
 
-Pick the car, budget and states, the towns and returns for buildings, or the loan sizes in the rates report. Then run it
-and open the report from the same page. It edits the YAML files in `configs/`, so the command line and the page always
+Pick the car, budget and states, or the towns and returns for buildings. Your loan is typed on the Mortgage page. It edits the YAML files in `configs/`, so the command line and the page always
 agree. It only answers requests from your own computer.
 
 To run on a schedule, or get results by Slack or email, see [docs/schedule.md](docs/schedule.md).

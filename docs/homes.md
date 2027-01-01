@@ -25,6 +25,8 @@ Every building has an income and expense table, per month and per year, at the a
 rent, each cost line, mortgage, cash flow, the cash needed to buy, cash-on-cash return and cap rate. If you know the rent,
 type it on the Decisions page and the next run works from your number.
 
+![One building, in full](deal_analysis.png)
+
 ## What it costs
 
 RentCast's free plan is 50 requests a month. It bills for extra ones and has no cap of its own, so the cap is in the code.
