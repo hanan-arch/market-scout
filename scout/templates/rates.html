@@ -25,6 +25,7 @@
 <div><span>{{ names[row.series] }}</span><b>{{ "%.2f" | format(row.rate_pct) }}%</b><span>{{ changes(row) }}</span></div>
 {% endfor %}
 </div>
+<!--loan-form-->
 <details class="fold"><summary>What changed and what it means</summary>
 <ul class="lines box">
 {% for label, text in lines %}

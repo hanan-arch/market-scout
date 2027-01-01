@@ -125,8 +125,11 @@ def create_app(output="output", configs=settings.CONFIGS, decided_file=DECIDED, 
         data = request.args.get("data")
         if data not in ("real", "sample"):
             data = "sample" if found["sample"] and not found["real"] else "real"
-        return render_template("web/tool.html", card=found, data=data, report=found[data],
-                               body=report_body(project, "sample" if data == "sample" else ""))
+        body = report_body(project, "sample" if data == "sample" else "")
+        if project == "rates" and body and data == "real":
+            shown = {k: str(v) for k, v in loan.read(loan_file).items()}
+            body = body.replace("<!--loan-form-->", render_template("web/loan_form.html", shown=shown, errors={}))
+        return render_template("web/tool.html", card=found, data=data, report=found[data], body=body)
 
     @app.get("/help/<any(homes, cars):project>")
     def how_to_connect(project):
@@ -295,6 +298,22 @@ def create_app(output="output", configs=settings.CONFIGS, decided_file=DECIDED, 
         return app.response_class(text.getvalue(), mimetype="text/csv",
                                   headers={"Content-Disposition": "attachment; filename=buildings.csv"})
 
+    def refresh_rates():
+        """Make the rates report again. If it cannot, the page keeps the old one and says so."""
+        command = [sys.executable, "-m", "scout", "--output", str(output), "rates"]
+        if not busy.acquire(blocking=False):
+            flash("Another run is still going. Press Update now when it is done.", "error")
+            return
+        try:
+            failed = subprocess.run(command, cwd=settings.ROOT, capture_output=True, timeout=600,
+                                    check=False).returncode
+        except subprocess.TimeoutExpired:
+            failed = True
+        finally:
+            busy.release()
+        if failed:
+            flash("Saved, but the numbers could not be updated. Press Update now to try again.", "error")
+
     @app.route("/loan", methods=["GET", "POST"])
     def my_loan():
         shown, errors = {k: str(v) for k, v in loan.read(loan_file).items()}, {}
@@ -303,8 +322,10 @@ def create_app(output="output", configs=settings.CONFIGS, decided_file=DECIDED, 
             details, errors = loan.check(shown)
             if not errors:
                 loan.save(details, loan_file)
-                flash("Saved on this computer. Run Mortgage rates to see it." if details else "Removed.")
-                return redirect(url_for("my_loan"))
+                if (output / PROJECTS["rates"]["report"]).is_file():      # show the new numbers straight away
+                    refresh_rates()
+                flash("Saved on this computer." if details else "Removed.")
+                return redirect(url_for("tool", project="rates", data="real"))
         return render_template("web/loan.html", shown=shown, errors=errors), 422 if errors else 200
 
     @app.get("/reports/<path:name>")

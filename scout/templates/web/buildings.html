@@ -105,7 +105,9 @@ const heads = [...document.querySelectorAll("th[data-sort]")];
 const order = {Pursue: 1, "Low offer": 2, Pass: 3};
 
 function matches(row) {
-  const d = row.dataset, verdict = field("verdict").value;
+  const d = row.dataset, street = field("street").value.trim().toLowerCase();
+  // someone typing a street is looking for that building, so "Hide Pass" steps aside
+  const verdict = street && field("verdict").value === "good" ? "" : field("verdict").value;
   return (!field("town").value || d.town === field("town").value)
     && (!verdict || (verdict === "good" ? d.verdict !== "Pass" : d.verdict === verdict))
     && (!field("units-from").value || +d.units >= +field("units-from").value)
@@ -113,7 +115,7 @@ function matches(row) {
     && (!field("asking").value || +d.asking <= +field("asking").value)
     && (!field("posted").checked || !d.assumed)
     && (!field("free").checked || !d.control)
-    && d.address.toLowerCase().includes(field("street").value.trim().toLowerCase());
+    && d.address.toLowerCase().includes(street);
 }
 
 const size = 50;
@@ -126,7 +128,7 @@ function show() {
   const here = new Set(hit.slice(page * size, (page + 1) * size));
   for (const row of rows) row.hidden = !here.has(row);
   field("count").textContent = `${hit.length} of ${rows.length} buildings`
-    + (field("verdict").value === "good" ? ", Pass hidden" : "");
+    + (field("verdict").value === "good" && !field("street").value.trim() ? ", Pass hidden" : "");
   field("some").textContent = `Download CSV (${hit.length})`;
   field("page").textContent = `Page ${page + 1} of ${pages}`;
   field("pages").hidden = pages < 2;

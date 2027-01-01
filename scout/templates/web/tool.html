@@ -5,14 +5,14 @@
 {% block page %}
 <div class="status">
   {% if report %}<span>Updated {{ report.made.strftime("%b %d, %H:%M") }}</span>{% endif %}
-  {% if card.key == "rates" %}<a class="button" href="{{ url_for('my_loan') }}">Edit loan</a>{% endif %}
+  {% if card.key == "cars" %}<a class="button" href="{{ url_for('project_settings', project='cars') }}">Add or change a car</a>{% endif %}
   {% if data == "real" and (card.saved or card.ready) %}{% for config in card.configs %}
   <form method="post" action="{{ url_for('run', project=card.key, name=config.file) }}">
     <button class="main" name="data" value="{{ 'saved' if card.saved else 'real' }}" data-busy="Updating...">Update {{ config.label if card.configs | length > 1 else "now" }}</button>
   </form>{% endfor %}{% endif %}
 </div>
 {% if data == "sample" and report %}<div class="note"><b>Sample data.</b> Everything below is invented. <a href="{{ url_for('tool', project=card.key, data='real') }}">Back to my data</a></div>{% endif %}
-{% if body %}{{ body | safe }}
+{% if body %}{{ body | safe }}{% if card.key == "rates" %}{{ parts.demo(card) }}{% endif %}
 {% elif report %}<div class="empty"><b>This report cannot be shown here</b><a class="button" href="{{ report.url }}" target="_blank" rel="noopener noreferrer">Open it on its own</a></div>
-{% else %}<div class="empty"><b>No {{ data }} report yet</b>{{ parts.setup(card) }}<p>Make one under <a href="{{ url_for('project_settings', project=card.key) }}">Settings, Demo and exports</a>.</p></div>{% endif %}
+{% else %}<div class="empty"><b>No {{ data }} report yet</b>{{ parts.setup(card) }}<p>Make one under <a href="{{ url_for('project_settings', project=card.key) }}">Settings, Demo and runs</a>.</p></div>{% endif %}
 {% endblock %}

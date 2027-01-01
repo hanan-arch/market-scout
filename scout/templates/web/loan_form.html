@@ -1,0 +1,12 @@
+{# Your loan, typed where its numbers are shown. Saved on this computer only. #}
+<form method="post" action="{{ url_for('my_loan') }}" class="box card" novalidate>
+  <h2>Your loan</h2>
+  <div class="fields">
+  {% for name, label, type, hint in [("date", "Day you took it", "date", ""), ("amount", "Amount borrowed, $", "text", ""), ("rate", "Your rate, %", "text", "Empty: we estimate it from that week."), ("years", "Years", "text", "Empty: 30.")] %}
+    <div><label for="{{ name }}">{{ label }}</label>
+    <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ shown.get(name, '') }}"{% if errors[name] %} aria-invalid="true"{% endif %}>
+    {% if errors[name] or hint %}<p class="{{ 'error' if errors[name] else 'hint' }}">{{ errors[name] or hint }}</p>{% endif %}</div>
+  {% endfor %}
+  </div>
+  <p style="margin:10px 0 0"><button class="main" data-busy="Updating...">Save</button> <span class="small mute">Saved on this computer only.</span></p>
+</form>

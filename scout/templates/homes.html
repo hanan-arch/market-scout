@@ -89,8 +89,8 @@
 </table></div>{% endif %}
 <h2 id="moves">Sellers who moved since the last run</h2>
 {% if changes %}<div class="scroll"><table>
-<tr><th>Building</th><th>Verdict</th><th class="n">Was</th><th class="n">Now</th><th class="n">Change</th></tr>
-{% for c in changes %}<tr><td>{{ c.address }}, {{ c.city }}</td><td><span class="pill {{ c.verdict }}">{{ c.verdict }}</span></td><td class="n">{{ c.previous_price | money }}</td><td class="n">{{ c.new_price | money }}</td><td class="n">{{ c.change_pct | percent }}</td></tr>{% endfor %}
+<tr><th>Building</th><th>Verdict</th><th class="n">Was</th><th class="n">Now</th><th class="n">Change</th><th class="n">Our max</th></tr>
+{% for c in changes %}<tr><td>{% if c.link and c.link.startswith(("https://", "http://")) %}<a href="{{ c.link }}" target="_blank" rel="noopener noreferrer">{{ c.address }}, {{ c.city }}</a>{% else %}{{ c.address }}, {{ c.city }}{% endif %}</td><td><span class="pill {{ c.verdict }}">{{ c.verdict }}</span></td><td class="n">{{ c.previous_price | money }}</td><td class="n">{{ c.new_price | money }}</td><td class="n">{{ c.change_pct | percent }}</td><td class="n">{{ c.max_offer | money }}</td></tr>{% endfor %}
 </table></div>{% else %}<div class="empty"><b>No price changes</b><p>Nobody moved their price since the last run.</p></div>{% endif %}
 <p class="small mute" style="margin-top:28px">Screening estimates, not investment advice.</p>
 <script>

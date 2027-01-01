@@ -150,9 +150,11 @@ def write(ctx):
         if ctx["sample"]:
             deals = [{**deal, "link": None} for deal in deals]      # made-up buildings have no page to open
         changes = warehouse.fetch_dicts(con, """
-            select d.address, d.city, d.verdict, c.previous_price, c.new_price, c.change_pct
+            select d.address, d.city, d.verdict, d.link, d.max_offer, c.previous_price, c.new_price, c.change_pct
             from homes_price_changes as c inner join homes_deals as d using (property_key)
             where c.changed_on = d.run_date order by c.change_pct""")
+        if ctx["sample"]:
+            changes = [{**change, "link": None} for change in changes]
         checks = {key: [Check(row["check_name"], row["status"], row["note"]) for row in rows] for key, rows in
                   group(warehouse.fetch_dicts(con, "select * from homes_checks order by position")).items()}
         cases = group(warehouse.fetch_dicts(con, "select * from homes_cases order by price_name desc, position"))

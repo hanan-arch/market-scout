@@ -1,4 +1,6 @@
 """The agent's message: new deals with every check, what it could not read, what it could not see."""
+from datetime import timedelta
+
 from scout.cars import facts
 from scout.cars.feed import clock
 from scout.core import report, warehouse
@@ -82,15 +84,22 @@ def write(ctx):
     with warehouse.connect() as con:
         market = warehouse.fetch_dicts(con, "select * from cars_market where search_name = ? order by is_demo",
                                        [ctx["criteria"].name])
+        stored = warehouse.fetch_dicts(
+            con, "select * from raw.lease_offers where search_name = ? and posted_at >= ? order by posted_at desc",
+            [ctx["criteria"].name, ctx["now"].replace(tzinfo=None) - timedelta(days=30)])
     skipped = [offer for offer in ctx["new"] if offer["verdict"] == "skip"]
     if ctx["facts"]:
         ctx["alerts"] = [{**offer, "buy": facts.buy_instead(ctx["facts"], offer["msrp"])} for offer in ctx["alerts"]]
     ctx["message"] = build_message(ctx, market)
+    shown_above = {offer["post_id"] for offer in ctx["new"]}
+    earlier = list({offer["post_id"]: offer for offer in reversed(stored)
+                    if offer["post_id"] not in shown_above}.values())[::-1]      # the newest terms of each post
     # Every new deal is listed: once this is sent, a later report will not show it again
     ctx["report"] = report.render("cars.html", ctx["output"] / "cars_alert.html", wanted=ctx["criteria"],
                                   alerts=ctx["alerts"], skipped=skipped, unreadable=ctx["unreadable"],
                                   transfers=ctx["transfers"], sold=len(ctx["sold"]), gap=ctx["gap"],
-                                  market=market, now=ctx["now"], since=clock(ctx["start"]), sample=ctx["sample"],
+                                  market=market, earlier=earlier, now=ctx["now"], since=clock(ctx["start"]),
+                                  sample=ctx["sample"],
                                   terms_line=terms_line, car_line=car_line, cheap=ctx["cheap"],
                                   notes=ctx["private"].notes if ctx["private"] else [],
                                   extra=facts.sections(ctx["facts"]) if ctx["facts"] else [])

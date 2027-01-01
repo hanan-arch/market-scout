@@ -18,6 +18,9 @@
 </details>
 </section>
 {% endfor %}
+{% if earlier %}<h2>Seen before, last 30 days</h2>
+<div class="scroll stack"><table><tr><th>Post</th><th>Posted</th><th class="n">All-in / mo</th><th class="n">Of sticker</th></tr>
+{% for o in earlier %}<tr><td>{% if o.link and o.link.startswith(("https://", "http://")) %}<a href="{{ o.link }}" target="_blank" rel="noopener noreferrer">{{ o.title }}</a>{% else %}{{ o.title }}{% endif %}</td><td>{{ o.posted_at.strftime("%b %d") }}</td><td class="n">{{ o.effective_monthly | money }}</td><td class="n">{{ "%.2f" | format(o.effective_pct) }}%</td></tr>{% endfor %}</table></div>{% endif %}
 {% if unreadable %}<h2>Could not read the numbers</h2>
 <p>These mention the car, but the terms are incomplete. Worth a human look.</p>
 <ul>{% for p in unreadable %}<li>{% if p.link %}<a href="{{ p.link }}" target="_blank" rel="noopener noreferrer">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</li>{% endfor %}</ul>{% endif %}
