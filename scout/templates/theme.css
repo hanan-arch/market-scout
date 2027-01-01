@@ -19,7 +19,9 @@ ul{margin:0;padding-left:18px}li{margin:2px 0}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
 .brand i{width:14px;height:14px;border-radius:4px;background:var(--accent-fill)}
 .tabs{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
-.tabs a{display:flex;align-items:center;min-height:32px;padding:0 10px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.tabs a{display:flex;align-items:center;min-height:32px;padding:0 10px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+.tabs svg{width:16px;height:16px;flex:none;margin-right:8px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current] svg{stroke:var(--accent-ink)}
 .tabs a:hover{background:var(--mist);color:var(--ink)}
 .tabs a[aria-current]{background:var(--accent-soft);color:var(--ink)}
 .tabs .group{display:none}
@@ -30,7 +32,9 @@ body{padding-left:200px}
 .bar nav{flex-direction:column;align-items:stretch;gap:14px;padding:16px 12px}
 .brand{padding:0 10px}
 .tabs{flex-direction:column;margin:0;gap:2px;overflow:visible}
-.tabs .group{display:block;padding:14px 10px 2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}}
+.tabs a{min-height:34px}
+/* a heading names the group and cannot be clicked: small, grey, under a line */
+.tabs .group{display:block;margin:10px 0 2px;padding:10px 10px 0;border-top:1px solid var(--line);font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);cursor:default}}
 
 /* building blocks */
 .pill{display:inline-block;font-size:11.5px;font-weight:700;line-height:1.4;padding:2px 8px;border-radius:99px;white-space:nowrap;background:var(--line);color:var(--ink-soft)}

@@ -2,7 +2,7 @@
 {% block title %}Mortgage rates{% endblock %}
 {% block section %}rates{% endblock %}
 {% block body %}
-<h1>{{ names[latest[0].series] }}: {{ "%.2f" | format(latest[0].rate_pct) }}%</h1>
+<h1>Mortgage rates</h1>
 <p class="mute">Week ending {{ latest[0].week_ending.strftime("%B %d, %Y") }}.{% if sample %} <span class="pill warn">Sample data, not real rates</span> Run without --sample for the real series.{% endif %}</p>
 {% if stale %}
 <p class="note"><b>Old data.</b> {{ stale }}</p>
