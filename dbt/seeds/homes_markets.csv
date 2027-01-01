@@ -28,3 +28,5 @@ Ridgewood,NY,35,6,1974,false,,nyc,0.011,2100,2400,3000,3500,4100
 Mott Haven,NY,20,6,1974,false,,nyc,0.011,1950,2200,2800,2850,3300
 Parkchester,NY,35,6,1974,false,,nyc,0.011,1750,2000,2400,3600,4150
 St. George,NY,50,6,1974,false,,nyc,0.011,1900,2150,2800,3000,3450
+Belleville,NJ,45,4,,false,,nj,0.018,1500,1750,2200,2500,2900
+East Newark,NJ,35,,,false,No local rent control found: confirm with the Borough Clerk,nj,0.018,1600,1900,2300,2600,3000

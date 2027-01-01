@@ -76,6 +76,13 @@ th.n{white-space:normal}
 .figs{display:grid;grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start;padding:10px 12px;border-radius:12px;background:var(--mist)}
 .fig{text-align:left;font-size:13.5px}.fig.max{font-size:14px}}
 
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 8px}
+.head h2{margin:0}
+.switch{display:flex;gap:4px;background:var(--mist);border-radius:12px;padding:4px}
+.head .switch{background:var(--line)}
+.switch button{font:inherit;font-size:12.5px;font-weight:600;min-height:28px;padding:0 11px;border:0;border-radius:7px;background:none;color:var(--ink-soft);cursor:pointer}
+.switch button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+
 /* one fold-out per building or car */
 .memo{background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:0 16px;margin:8px 0}
 .memo[open],.memo.open{padding-bottom:20px}.memo.open h2{margin:0 0 4px;padding-top:20px}

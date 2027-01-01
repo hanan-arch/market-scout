@@ -4,14 +4,10 @@
 {% block section %}{{ card.key }}{% endblock %}
 {% block page %}
 <div class="tool box">
-  <div class="top">
-    <div class="switch" role="group" aria-label="Which data">
-      {% for value, label in [("real", "Real data"), ("sample", "Sample data")] %}
-      <a href="{{ url_for('tool', project=card.key, data=value) }}"{% if data == value %} aria-current="true"{% endif %}>{{ label }}</a>
-      {% endfor %}
-    </div>
-    {% if card.key == "rates" %}<a class="button main" href="{{ url_for('my_loan') }}">Your loan: date and amount</a>{% endif %}
-    {% if report %}<div class="small mute">Made {{ report.made.strftime("%b %d, %H:%M") }}{% if report.message %} &middot; <a href="{{ report.message }}" target="_blank" rel="noopener noreferrer">Email preview</a>{% endif %} &middot; <a href="{{ report.url }}" target="_blank" rel="noopener noreferrer">Full page</a></div>{% endif %}
+  <div class="switch" role="group" aria-label="Which data">
+    {% for value, label in [("real", "Real data"), ("sample", "Sample data")] %}
+    <a href="{{ url_for('tool', project=card.key, data=value) }}"{% if data == value %} aria-current="true"{% endif %}>{{ label }}</a>
+    {% endfor %}
   </div>
   <details class="fold"{% if not report %} open{% endif %}><summary>Run and settings {{ parts.status(card) }}</summary>
     <div>
@@ -20,6 +16,8 @@
     {% if card.key == "cars" %}{{ parts.add_car() }}{% endif %}
     </div>
   </details>
+  {% if card.key == "rates" %}<a class="button main" href="{{ url_for('my_loan') }}">Your loan: date and amount</a>{% endif %}
+  {% if report %}<div class="small mute made">Made {{ report.made.strftime("%b %d, %H:%M") }}{% if report.message %} &middot; <a href="{{ report.message }}" target="_blank" rel="noopener noreferrer">Email preview</a>{% endif %} &middot; <a href="{{ report.url }}" target="_blank" rel="noopener noreferrer">Full page</a></div>{% endif %}
 </div>
 {% if data == "sample" and report %}<div class="note"><b>Sample data.</b> Everything below is invented.</div>{% endif %}
 {% if body %}{{ body | safe }}

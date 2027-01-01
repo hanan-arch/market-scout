@@ -15,14 +15,20 @@
 <div><span>{{ names[row.series] }}</span><b>{{ "%.2f" | format(row.rate_pct) }}%</b><span>{{ changes(row) }}</span></div>
 {% endfor %}
 </div>
-<h2>What changed and what it means</h2>
+<details class="fold"><summary>What changed and what it means</summary>
 <ul class="lines box">
 {% for label, text in lines %}
 <li><b>{{ label }}</b><span>{{ text }}</span></li>
 {% endfor %}
 </ul>
-<h2>30-year rate, last {{ chart.weeks }} weeks</h2>
-<div class="box chart"><svg id="chart" tabindex="0" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" style="touch-action:pan-y" aria-label="Line chart of the 30-year rate from {{ chart.first.strftime('%B %d, %Y') }} to {{ chart.last.strftime('%B %d, %Y') }}. Lowest {{ '%.2f' | format(chart.low) }}%, highest {{ '%.2f' | format(chart.high) }}%.">
+</details>
+<div class="head"><h2>30-year rate</h2>
+{% if charts | length > 1 %}<div class="switch" role="group" aria-label="How far back">
+{% for chart in charts %}<button type="button" data-range="{{ loop.index0 }}" aria-pressed="{{ 'true' if chart.default else 'false' }}">{{ chart.name }}</button>{% endfor %}
+</div>{% endif %}
+</div>
+{% for chart in charts %}
+<div class="box chart"{% if not chart.default %} hidden{% endif %}><svg tabindex="0" data-weeks="{{ chart.hover | tojson | forceescape }}" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" style="touch-action:pan-y" aria-label="Line chart of the 30-year rate from {{ chart.first.strftime('%B %d, %Y') }} to {{ chart.last.strftime('%B %d, %Y') }}. Lowest {{ '%.2f' | format(chart.low) }}%, highest {{ '%.2f' | format(chart.high) }}%.">
 <style>.axis{font-size:14px;fill:var(--mute)}@media(max-width:600px){.axis{font-size:24px}}</style>
 <g stroke="var(--line)"><line x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ chart.top }}" y2="{{ chart.top }}"/><line x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ chart.bottom }}" y2="{{ chart.bottom }}"/></g>
 <g class="axis">
@@ -37,9 +43,10 @@
 <circle cx="{{ chart.loan[0] }}" cy="{{ chart.loan[1] }}" r="5" fill="var(--accent-fill)" stroke="var(--ink)" stroke-width="1.5"/>
 <text class="axis" x="{{ chart.loan[0] }}" y="{{ chart.top + 12 }}" text-anchor="middle" style="fill:var(--accent-ink);font-weight:700;stroke:var(--paper);stroke-width:6;paint-order:stroke">Your loan</text>
 {% endif %}
-<g id="guide" visibility="hidden"><line y1="{{ chart.top }}" y2="{{ chart.bottom }}" stroke="var(--mute)"/><circle r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/></g>
+<g class="guide" visibility="hidden"><line y1="{{ chart.top }}" y2="{{ chart.bottom }}" stroke="var(--mute)"/><circle r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/></g>
 </svg>
-<p class="small mute" id="reading" aria-live="polite" style="margin:4px 8px 6px;text-align:center">Move over the chart, or use the arrow keys, to read any week.</p></div>
+<p class="small mute reading" aria-live="polite" style="margin:4px 8px 6px;text-align:center">Move over the chart, or use the arrow keys, to read any week.</p></div>
+{% endfor %}
 {% if loan %}
 <p class="note"><b>Your loan.</b> Week ending {{ loan.week.strftime("%B %d, %Y") }}: {{ "%.2f" | format(loan.rate) }}%. Today: {{ "%.2f" | format(loan.now) }}%. That is {{ points(loan.change) }}{{ " points" if loan.change else "" }}, or {{ loan.dollars | money(signed=True) }} a month on a {{ loan.amount | money }} 30-year loan.</p>
 {% endif %}
@@ -51,9 +58,9 @@
 </div>
 {% endif %}
 <script>
-(() => {
-  const svg = document.getElementById("chart"), guide = document.getElementById("guide"), out = document.getElementById("reading");
-  const weeks = {{ chart.hover | tojson }};
+document.querySelectorAll(".chart").forEach(box => {
+  const svg = box.querySelector("svg"), guide = box.querySelector(".guide"), out = box.querySelector(".reading");
+  const weeks = JSON.parse(svg.dataset.weeks);
   let at = weeks.length - 1;
   const show = i => {
     at = Math.max(0, Math.min(weeks.length - 1, i));
@@ -64,7 +71,7 @@
     out.textContent = "Week ending " + day + ": " + rate + "%";
   };
   const point = event => {
-    const box = svg.getBoundingClientRect(), x = (event.clientX - box.left) * {{ chart.width }} / box.width;
+    const frame = svg.getBoundingClientRect(), x = (event.clientX - frame.left) * svg.viewBox.baseVal.width / frame.width;
     show(weeks.reduce((best, week, i) => Math.abs(week[0] - x) < Math.abs(weeks[best][0] - x) ? i : best, 0));
   };
   svg.addEventListener("pointermove", point);
@@ -73,7 +80,12 @@
     const to = {ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: weeks.length - 1}[event.key];
     if (to !== undefined) { event.preventDefault(); show(to); }
   });
-})();
+});
+const ranges = document.querySelectorAll("[data-range]");
+ranges.forEach(button => button.addEventListener("click", () => {
+  ranges.forEach(other => other.setAttribute("aria-pressed", other === button));
+  document.querySelectorAll(".chart").forEach((box, i) => box.hidden = i !== Number(button.dataset.range));
+}));
 </script>
 {% if markets %}
 <h2>Markets and housing</h2>

@@ -20,6 +20,7 @@ CHANGE = {1: "change_1w", 4: "change_4w", 13: "change_13w", 52: "change_1y"}
 PAST_PAYMENT = {1: "monthly_payment_week_ago", 4: "monthly_payment_4w_ago",
                 13: "monthly_payment_13w_ago", 52: "monthly_payment_year_ago"}
 EXPLAIN_WEEKS = 13          # the summary explains the move over this long
+LONGER_CHARTS = [156, 260]  # 3 and 5 years, next to the history_weeks setting
 
 # Chart size, and the plot area inside it. The space around the plot holds the labels.
 WIDTH, HEIGHT = 1000, 190
@@ -40,6 +41,18 @@ def chart(history, loan_week=None):
             "hover": [[round(x, 1), round(y, 1), f"{week:%b %d, %Y}", f"{rate:.2f}"]
                       for (x, y), (week, rate) in zip(points, history, strict=True)],
             "loan": next((points[i] for i, (week, _) in enumerate(history) if week == loan_week), None)}
+
+
+def chart_ranges(every_week, default_weeks, loan_week=None):
+    """One chart for each length of time the reader can pick. A length the data cannot fill is left out."""
+    ranges = []
+    for weeks in sorted({default_weeks, *LONGER_CHARTS}):
+        history = [row for row in every_week if row[0] > every_week[-1][0] - timedelta(weeks=weeks)]
+        if ranges and len(ranges[-1]["hover"]) == len(history):
+            continue
+        ranges.append(chart(history, loan_week) | {"default": weeks == default_weeks,
+                                                   "name": f"{round(weeks / 52)} years"})
+    return ranges
 
 
 def loan_day(text):
@@ -297,7 +310,7 @@ def write(ctx):
         "rates.html", ctx["output"] / "rates.html", latest=latest, names=SERIES, changes=changes, points=points,
         lines=lines, gaps=gaps, periods=PERIODS, change=CHANGE, past=PAST_PAYMENT, payments=headline_payments,
         short=short, spread={row["weeks"]: row for row in spread}, lending=lending, checks=checks,
-        chart=chart(history, loan and loan["week"]), loan=loan,
+        charts=chart_ranges(every_week, ctx["settings"]["history_weeks"], loan and loan["week"]), loan=loan,
         mortgage=mortgage, markets=markets, stale=stale, sources={series: PAGE.format(series=series)
                                                     for series in (HEADLINE, TREASURY, LENDING)},
         sample=ctx["sample"])
