@@ -174,3 +174,9 @@ def test_not_including_tax_is_not_read_as_included():
 def test_trim_words_and_plurals_still_name_the_car():
     assert one("GLE 450 AMG Line MSRP $84,500 24/10k $655/mo $3,000 DAS").monthly == 655
     assert one("MSRP $84,500 24/10k $655/mo $3,000 DAS", title="Two GLE 450s left").monthly == 655
+
+
+def test_a_rounded_title_and_an_exact_post_are_one_offer():
+    offer = one("GLE 450 ($71k MSRP) $611/mo, $611 DAS, 24/7.5k\nMSRP: $71,240\nMonthly: $611.42\n"
+                "Due at signing: $611\nWith fleet it could have been about $560/mo.")
+    assert (offer.msrp, offer.monthly, offer.due_at_signing) == (71240, 611.42, 611)

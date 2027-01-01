@@ -22,8 +22,8 @@ PAST_PAYMENT = {1: "monthly_payment_week_ago", 4: "monthly_payment_4w_ago",
 EXPLAIN_WEEKS = 13          # the summary explains the move over this long
 
 # Chart size, and the plot area inside it. The space around the plot holds the labels.
-WIDTH, HEIGHT = 720, 190
-LEFT, RIGHT, TOP, BOTTOM = 84, 708, 16, 150
+WIDTH, HEIGHT = 1000, 190
+LEFT, RIGHT, TOP, BOTTOM = 84, WIDTH - 12, 16, 150
 
 
 def chart(history, loan_week=None):

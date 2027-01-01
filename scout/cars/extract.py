@@ -245,14 +245,27 @@ NOT_A_QUOTE = (r"\b(?:looking|hoping|aiming|trying|target|budget|goal)\b[^.\n$]{
                r"\$[\d,.]+k?\s*(?:\w+ )?(?:trade|equity)|\b(?:trade|equity)\b[^.\n$]{0,20}\$")
 
 
+# "With fleet it could have been $585/mo" is not this deal's price
+HYPOTHETICAL = r"[^.\n]*\b(?:could|would) have been\b[^\n]*?(?:\.(?!\d)|$)"
+
+
+def _same_amount(values, rounding):
+    """A title says "$76k" or "$631" and the post "$76,085" or "$631.16": one number, so keep the exact one."""
+    if len(values) < 2 or max(values) - min(values) >= rounding:
+        return values
+    return {max(values, key=lambda value: (value % 1000 != 0, value % 1 != 0))}
+
+
 def read_offer(text):
     """One car's text in, LeaseTerms out. None when a number is missing or stated twice differently."""
-    text = _tidy(text)
+    text = re.sub(HYPOTHETICAL, " ", _tidy(text), flags=re.I | re.M)
     if re.search(NOT_A_QUOTE, text, re.I):
         return None
     money, (months, miles) = read_money(text), read_terms(text)
     due = money["due_at_signing"]
     due = due | (money["down"] - {0}) if due else money["down"]      # "$0 down, $3,000 DAS" means $3,000 is due
+    money["msrp"] = _same_amount(money["msrp"], 500)
+    money["monthly"], due = _same_amount(money["monthly"], 1), _same_amount(due, 1)
     required = [money["msrp"], money["monthly"], due, months]
     if any(len(values) != 1 for values in required) or len(money["broker_fee"]) > 1 or len(miles) > 1:
         return None
