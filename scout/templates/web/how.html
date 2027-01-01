@@ -5,7 +5,7 @@
 <h1>How this works</h1>
 <p class="mute">Every number takes the same road: a source, Python loads it into a DuckDB file, dbt models and tests it, then the page shows it. A failed test stops the run.</p>
 <section class="card box"><h2>Real estate</h2>
-<p><b>Source:</b> a private AI agent reads Redfin, LoopNet, Crexi and public records and saves a file that this app loads. The RentCast service works too, with a key.</p>
+<p><b>Source:</b> a private AI agent pulls from several listing sites and public records and saves a file that this app loads. The RentCast service works too, with a key.</p>
 <p><b>Our max:</b> the most we can pay and still meet your return targets. <b>Pursue</b> means our max is {{ "%.0f" | format(rule.pursue * 100) }}% of asking or more, <b>Low offer</b> {{ "%.0f" | format(rule.low_offer * 100) }}% or more, or a key check failed or the rent is a guess.</p>
 <p><b>Assumed:</b> rent when none is posted, costs per unit, and a loan rate set by building size. "Rent is a guess" marks a deal that leans on that.</p></section>
 <section class="card box"><h2>Car leases</h2>

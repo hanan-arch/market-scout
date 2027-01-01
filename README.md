@@ -17,7 +17,7 @@ checking and the math. They meet at one file.
 ```mermaid
 flowchart LR
   subgraph homes["Real estate"]
-    h1["Redfin, LoopNet, Crexi<br/>public records: NYC and New Jersey"] --> h2["daily AI agent<br/>private"] --> h3["listings.csv"]
+    h1["several listing sites<br/>public records: NYC and New Jersey"] --> h2["daily AI agent<br/>private"] --> h3["listings.csv"]
   end
   subgraph cars["Car leases"]
     c1["lease forum posts"] --> c2["AI watcher<br/>private"] --> c3["lease_feed.json"]
@@ -33,7 +33,7 @@ flowchart LR
 
 | Tool | Where the agent looks | Why that is worth it |
 |---|---|---|
-| Real estate | Redfin, LoopNet and Crexi, then each building's history, taxes, flood zone, nearby rents and sold prices, plus city and state records | Many 5 to 8 unit buildings are only on the commercial sites, and one site alone misses price cuts and violations |
+| Real estate | Several residential and commercial listing sites, then each building's history, taxes, flood zone, nearby rents and sold prices, plus city and state records | Many 5 to 8 unit buildings are only on the commercial sites, and one source alone misses price cuts and violations |
 | Car leases | What brokers and members post in a lease forum | Those offers are often not in any dealer ad |
 | Mortgage | Nothing to collect: this project calls FRED itself, no key | Weekly rates, Treasury yields and housing numbers |
 
