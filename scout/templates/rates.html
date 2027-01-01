@@ -89,8 +89,9 @@ ranges.forEach(button => button.addEventListener("click", () => {
   document.querySelectorAll(".chart").forEach((box, i) => box.hidden = i !== Number(button.dataset.range));
 }));
 </script>
+<details class="fold"><summary>More market data <span>housing, dollars, 15 years, bank lending, checks</span></summary>
 {% if markets %}
-<h2>Markets and housing</h2>
+<h3>Markets and housing</h3>
 <div class="scroll"><table><tr><th>What</th><th class="n">Now</th><th class="n">In a year</th><th class="n">As of</th></tr>
 {% for m in markets %}
 <tr><td>{% if sample %}{{ m.name }}{% else %}<a href="{{ m.page }}" target="_blank" rel="noopener noreferrer">{{ m.name }}</a>{% endif %}</td><td class="n"><b>{{ m.value }}</b></td><td class="n">{{ m.move or "n/a" }}</td><td class="n">{{ m.as_of.strftime("%b %Y") }}</td></tr>
@@ -142,5 +143,6 @@ ranges.forEach(button => button.addEventListener("click", () => {
 <div>
 <div class="scroll stack"><table><tr><th>Check</th><th>Answer</th><th>Why</th></tr>
 {% for check in checks %}<tr><td><b>{{ check.name }}</b></td><td><span class="status-{{ check.status }}">{{ {"pass": "Pass", "warn": "Watch", "unknown": "Not checked"}[check.status] }}</span></td><td>{{ check.note }}</td></tr>{% endfor %}</table></div></div>
+</details>
 </details>
 {% endblock %}

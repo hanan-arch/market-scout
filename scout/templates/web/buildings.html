@@ -39,17 +39,13 @@
 <p class="mute">Every building the last run priced. Cash-on-cash and cash flow are at our max, after the mortgage.</p>
 {% if data == "sample" %}<div class="note"><b>Sample data.</b> These buildings are made up, so decisions are off.</div>{% endif %}
 
-<details class="fold" open><summary>By town <span>choose a town to filter</span></summary>
-<div class="scroll towns"><table><tr><th>Town</th><th class="n">Buildings</th><th class="n">Low offer or better</th></tr>
-{% for t in towns %}<tr data-pick="{{ t.name }}"><td><button type="button" aria-pressed="false">{{ t.name }}</button></td><td class="n">{{ t.count }}</td><td class="n">{{ t.good }}</td></tr>{% endfor %}</table></div>
-</details>
 
 <form class="box filters" id="filters" autocomplete="off">
   <div><label for="street">Street</label><input id="street" type="search" placeholder="Search"></div>
   <div><label for="town">Town</label><select id="town"><option value="">All towns</option>
-    {% for t in towns | sort(attribute="name") %}<option>{{ t.name }}</option>{% endfor %}</select></div>
+    {% for t in towns | sort(attribute="name") %}<option value="{{ t.name }}">{{ t.name }} ({{ t.good }} of {{ t.count }} worth a look)</option>{% endfor %}</select></div>
   <div><label for="verdict">Verdict</label><select id="verdict">
-    <option value="good">Hide Pass</option><option value="">All</option><option>Pursue</option><option>Low offer</option><option>Pass</option></select></div>
+    <option value="good">Pursue and low offer</option><option value="">All</option><option>Pursue</option><option>Low offer</option><option>Pass</option></select></div>
   <div><label for="units-from">Units from</label><input id="units-from" type="number" min="1" inputmode="numeric"></div>
   <div><label for="units-to">Units to</label><input id="units-to" type="number" min="1" inputmode="numeric"></div>
   <div><label for="asking">Max asking price</label><input id="asking" type="number" min="0" step="50000" inputmode="numeric"></div>

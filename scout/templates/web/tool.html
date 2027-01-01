@@ -15,4 +15,30 @@
 {% if body %}{{ body | safe }}{% if card.key == "rates" %}{{ parts.demo(card) }}{% endif %}
 {% elif report %}<div class="empty"><b>This report cannot be shown here</b><a class="button" href="{{ report.url }}" target="_blank" rel="noopener noreferrer">Open it on its own</a></div>
 {% else %}<div class="empty"><b>No {{ data }} report yet</b>{{ parts.setup(card) }}<p>Make one under <a href="{{ url_for('project_settings', project=card.key) }}">Settings, Demo and runs</a>.</p></div>{% endif %}
+{% if card.key == "homes" and data == "real" and body %}
+<p class="small"><a href="{{ url_for('decide') }}">Change past decisions and rents</a></p>
+<template id="your-call"><div class="call">
+  <h3>Your call</h3>
+  <div class="row">
+    <select aria-label="Decision"><option value="">Not decided</option>{% for choice in choices %}<option>{{ choice }}</option>{% endfor %}</select>
+    <input class="rent" aria-label="Rent a month" inputmode="numeric" placeholder="Real rent a month, if you know it">
+    <input aria-label="Note" placeholder="Note, for example: too far" maxlength="200">
+    <button type="button">Save</button>
+  </div>
+  <p class="small mute" role="status"></p>
+</div></template>
+<script>
+for (const deal of document.querySelectorAll("details.memo[data-address]")) {
+  const call = document.getElementById("your-call").content.firstElementChild.cloneNode(true);
+  const [choice, rent, note, save, said] = ["select", ".rent", "[aria-label=Note]", "button", "[role=status]"].map(s => call.querySelector(s));
+  save.addEventListener("click", async () => {
+    const form = new URLSearchParams({address: deal.dataset.address, city: deal.dataset.city, decision: choice.value, note: note.value, rent: rent.value});
+    const reply = await fetch("{{ url_for('decide_from_table') }}", {method: "POST", body: form}).catch(() => null);
+    said.textContent = !(reply && reply.ok) ? "Not saved. Rent has to be a whole dollar amount, like 7500."
+      : choice.value ? "Saved. After the next update it moves to Already decided." : "Saved. The next update uses it.";
+  });
+  deal.querySelector("summary").after(call);
+}
+</script>
+{% endif %}
 {% endblock %}

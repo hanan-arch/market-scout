@@ -23,7 +23,7 @@ Both are in `configs/homes/buy_box.yml`.
 
 Every building has an income and expense table, per month and per year, at the asking price and at the most we would pay:
 rent, each cost line, mortgage, cash flow, the cash needed to buy, cash-on-cash return and cap rate. If you know the rent,
-type it on the Decisions page and the next run works from your number.
+type it under "Your call" in the building and the next run works from your number.
 
 ![One building, in full](deal_analysis.png)
 

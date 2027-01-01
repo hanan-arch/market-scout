@@ -1,0 +1,17 @@
+{% extends "web/layout.html" %}
+{% block title %}How this works{% endblock %}
+{% block section %}how{% endblock %}
+{% block page %}
+<h1>How this works</h1>
+<p class="mute">Every number takes the same road: a source, Python loads it into a DuckDB file, dbt models and tests it, then the page shows it. A failed test stops the run.</p>
+<section class="card box"><h2>Real estate</h2>
+<p><b>Source:</b> listing files saved on this computer by a collector you run, or the RentCast service with a key.</p>
+<p><b>Our max:</b> the most we can pay and still meet your return targets. <b>Pursue</b> means our max is {{ "%.0f" | format(rule.pursue * 100) }}% of asking or more, <b>Low offer</b> {{ "%.0f" | format(rule.low_offer * 100) }}% or more, or a key check failed.</p>
+<p><b>Assumed:</b> rent when none is posted, costs per unit, and a loan rate set by building size. "Rent is a guess" marks a deal that leans on that.</p></section>
+<section class="card box"><h2>Car leases</h2>
+<p><b>Source:</b> posts saved by your private watcher, or a forum feed you have permission to read.</p>
+<p><b>All-in a month:</b> every payment, the money due at signing and any broker fee, divided by the months. That over the sticker price is the percent used to compare cars.</p></section>
+<section class="card box"><h2>Mortgage</h2>
+<p><b>Source:</b> weekly rates from FRED, the Federal Reserve's public data.</p>
+<p><b>Your payment:</b> worked out from the amount and rate you type. Without a rate we use that week's survey rate and say "estimated".</p></section>
+{% endblock %}

@@ -212,7 +212,7 @@ def test_all_buildings_are_listed_with_decisions_and_towns(table):
     page = client.get("/buildings").text
     assert "1 A St" in page and "ask about" not in page
     assert "<option selected>watch</option>" in page
-    assert 'data-pick="Newark"' in page and 'target="_blank" rel="noopener noreferrer"' in page
+    assert '<option value="Newark">Newark (' in page and 'target="_blank" rel="noopener noreferrer"' in page
 
 
 def test_no_run_yet_is_explained(web):
@@ -251,3 +251,13 @@ def test_listing_service_settings_show_only_with_its_key(web, monkeypatch):
     assert "Listing requests" not in web.get("/settings/homes/buy_box").text
     monkeypatch.setenv("RENTCAST_API_KEY", "key")
     assert "Listing requests" in web.get("/settings/homes/buy_box").text
+
+
+def test_how_it_works_and_a_call_with_rent_from_the_deal(tmp_path):
+    decided = tmp_path / "decisions.csv"
+    client = create_app(tmp_path / "out", decided_file=decided).test_client()
+    assert "of asking or more" in client.get("/how").text
+    form = {"address": "1 A St", "city": "Newark", "decision": "pass", "note": "too far", "rent": "7,500"}
+    assert client.post("/buildings/decision", data=form, headers=HERE).status_code == 204
+    assert "too far" in decided.read_text() and "7500" in (tmp_path / "rents.csv").read_text()
+    assert client.post("/buildings/decision", data={**form, "rent": "lots"}, headers=HERE).status_code == 400

@@ -22,6 +22,7 @@ from scout.core import settings
 from scout.homes import decisions, own_rents
 from scout.homes.flow import HAND_CHECKED
 from scout.homes.listing import property_key
+from scout.homes.report import verdict_rule
 from scout.rates import loan
 from scout.web import forms
 
@@ -129,7 +130,12 @@ def create_app(output="output", configs=settings.CONFIGS, decided_file=DECIDED, 
         if project == "rates" and body and data == "real":
             shown = {k: str(v) for k, v in loan.read(loan_file).items()}
             body = body.replace("<!--loan-form-->", render_template("web/loan_form.html", shown=shown, errors={}))
-        return render_template("web/tool.html", card=found, data=data, report=found[data], body=body)
+        return render_template("web/tool.html", card=found, data=data, report=found[data], body=body,
+                               choices=decisions.CHOICES)
+
+    @app.get("/how")
+    def how_it_works():
+        return render_template("web/how.html", rule=verdict_rule())
 
     @app.get("/help/<any(homes, cars):project>")
     def how_to_connect(project):
@@ -277,10 +283,16 @@ def create_app(output="output", configs=settings.CONFIGS, decided_file=DECIDED, 
         choice = request.form.get("decision", "")
         if not address or not city or (choice and choice not in decisions.CHOICES):
             abort(400)
-        # the note written on the Decisions page stays
+        # a note sent with it replaces the old one; without one, the note written earlier stays
         key = property_key(address, city)
-        note = next((d.get("note", "") for d in decisions.read(decided_file)
-                     if property_key(d["address"], d["city"]) == key), "")
+        note = request.form.get("note", "").strip()[:200] or next(
+            (d.get("note", "") for d in decisions.read(decided_file)
+             if property_key(d["address"], d["city"]) == key), "")
+        rent = request.form.get("rent", "").strip().replace(",", "").replace("$", "")
+        if rent:
+            if not (rent.isdigit() and 0 < int(rent) < 1_000_000):
+                abort(400)
+            own_rents.save(decided_file.with_name("rents.csv"), address, city, int(rent))
         decisions.save(decided_file, address, city, choice, note, date.today().isoformat())
         return "", 204
 

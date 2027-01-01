@@ -8,5 +8,5 @@
     {% if errors[name] or hint %}<p class="{{ 'error' if errors[name] else 'hint' }}">{{ errors[name] or hint }}</p>{% endif %}</div>
   {% endfor %}
   </div>
-  <p style="margin:10px 0 0"><button class="main" data-busy="Updating...">Save</button> <span class="small mute">Saved on this computer only.</span></p>
+  <p style="margin:10px 0 0"><button data-busy="Updating...">Save</button> <span class="small mute">Saved on this computer only.</span></p>
 </form>

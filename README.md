@@ -131,7 +131,7 @@ To run on a schedule, or get results by Slack or email, see [docs/schedule.md](d
 ## All buildings
 
 Every building the last run priced, with filters for town, verdict, units, price, posted rent and rent control, sorting,
-a summary by town, CSV download and a pass, watch, tour or offer choice on each row.
+CSV download and a pass, watch, tour or offer choice on each row. Each town in the list shows how many are worth a look.
 
 ![All buildings](docs/buildings.png)
 
