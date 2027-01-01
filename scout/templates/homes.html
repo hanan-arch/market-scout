@@ -12,18 +12,18 @@
 <div><b>{{ counts["Low offer"] }}</b><span>worth a low offer</span></div>
 </div>
 <h2 id="top">Top {{ top | length }}</h2>
-<p class="mute">Open a building for its numbers, checks and what to ask.</p>
+<p class="mute">Our max is the most we can pay and still meet your return targets. <b>Pursue</b>: our max is {{ pursue | percent(0) }} of asking or more. <b>Low offer</b>: {{ low_offer | percent(0) }} or more, or a key check failed. Open a building for the detail.</p>
 {% macro status(check) %}<span class="status-{{ check.status }}">{{ {"pass": "Pass", "warn": "Watch", "fail": "Fail", "unknown": "Not checked"}[check.status] }}</span>{% endmacro %}
 {% for d in top %}
 <details class="memo" id="deal-{{ d.deal_rank }}">
 <summary class="deal">
 <span class="rank">{{ d.deal_rank }}</span>
-<span class="who"><b>{{ d.address }}, {{ d.city }}</b><span>{{ d.units }} units, {{ d.minutes_to_midtown }} min to Midtown, {{ d.listed_on_sites }}{% if d.is_rent_controlled %}, rent controlled{% endif %}{% if d.rent_is_assumed %}, rent assumed{% endif %}{% if d.price_cut_pct > 0 %}, cut {{ d.price_cut_pct | percent }}{% endif %}</span>{% if story.upside_warning(d) %}<span class="status-warn">{{ story.upside_warning(d) }}</span>{% endif %}</span>
+<span class="who"><b>{{ d.address }}, {{ d.city }}</b><span>{{ d.units }} units, {{ d.minutes_to_midtown }} min to Midtown, {{ d.listed_on_sites }}{% if d.is_rent_controlled %}, rent controlled{% endif %}{% if d.rent_is_assumed and not story.upside_warning(d) %}, rent is a guess{% endif %}{% if d.price_cut_pct > 0 %}, cut {{ d.price_cut_pct | percent }}{% endif %}</span>{% if story.upside_warning(d) %}<span class="status-warn">Rent is a guess</span>{% endif %}</span>
 <span class="verdict pill {{ d.verdict }}">{{ d.verdict }}</span>
 <span class="figs">
 <span class="fig"><small>Asking</small>{{ d.asking_price | money }}</span>
 <span class="fig max"><small>Our max</small>{{ d.max_offer | money }}<small>open at {{ d.opening_offer | money }}</small></span>
-<span class="fig"><small>Cash flow / mo</small>{{ d.cash_flow_at_max | money }}<small>{{ d.cash_flow_at_current_rate | money }} today</small></span>
+<span class="fig"><small>Cash flow / mo</small>{{ d.cash_flow_at_max | money }}<small>at a {{ d.interest_rate | percent }} loan</small><small>{{ d.cash_flow_at_current_rate | money }} at {{ rate | percent(2) }}</small></span>
 </span>
 </summary>
 <p class="small mute">{{ d.checks_passed }} of {{ checks[d.property_key] | length }} checks passed, confidence in the data: {{ d.confidence }}</p>
@@ -82,7 +82,7 @@
 </details>
 {% else %}<div class="empty"><b>Every building here already has a decision</b><p>See the list below, or widen the buy box on the settings page.</p></div>
 {% endfor %}
-<p class="small mute" style="margin-top:10px">Cash flow is at our max, after the mortgage. The "today" figure uses {{ rate | percent(2) }}, the latest 30-year survey rate plus an investor margin{% if sample_rates %} (sample rates){% endif %}.</p>
+<p class="small mute" style="margin-top:10px">Cash flow is per month after the mortgage, if you pay our max. The first figure assumes the loan rate set for the building's size; the second uses {{ rate | percent(2) }}, today's 30-year survey rate plus an investor margin{% if sample_rates %} (sample rates){% endif %}.</p>
 {% if decided %}<h2>Already decided</h2>
 <div class="scroll"><table><tr><th>Building</th><th>Decision</th><th>Note</th></tr>
 {% for d in decided %}<tr><td>{{ d.address }}, {{ d.city }}</td><td>{{ d.decision }}</td><td>{{ d.decision_note }}</td></tr>{% endfor %}

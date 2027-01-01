@@ -321,7 +321,7 @@ def test_private_feed_posts_offers_and_notes(tmp_path):
     assert (quoted["notes"], quoted["link"]) == ("CA residents only", "")
     assert "benchmark GLE 450 ($645 all-in)" in quoted["compared"]
     page = (tmp_path / "out" / "cars_alert.html").read_text(encoding="utf-8")
-    assert "the collector saw one" in page and ctx["gap"] is None
+    assert "the collector saw one" not in page and ctx["gap"] is None     # its own notes stay off the page
 
 
 def test_private_feed_gaps_are_reported(tmp_path):

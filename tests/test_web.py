@@ -96,7 +96,7 @@ def test_a_failed_run_shows_the_reason(web, monkeypatch):
 def test_no_page_shows_a_key(configs, tmp_path, monkeypatch):
     monkeypatch.setenv("RENTCAST_API_KEY", "secret-value")
     page = create_app(tmp_path / "output", configs, inbox=tmp_path / "inbox" / "homes").test_client().get("/homes").text
-    assert "secret-value" not in page and "Ready for real data" in page
+    assert "secret-value" not in page and "Update now" in page
     assert "_API_KEY" not in page and "SCOUT_" not in page
 
 
@@ -118,11 +118,11 @@ def test_saved_listings_can_run_without_a_key(tmp_path, monkeypatch):
     monkeypatch.delenv("RENTCAST_API_KEY", raising=False)
     inbox = tmp_path / "inbox"
     client = create_app(tmp_path / "output", inbox=inbox).test_client()
-    assert "Run saved listings" not in client.get("/homes").text
+    assert "Run saved listings" not in client.get("/settings/homes/buy_box").text
     assert client.post("/run/homes/buy_box", data={"data": "saved"}, headers=HERE).status_code == 400
 
     (inbox / "2026-12-30").mkdir(parents=True)
-    assert "Run saved listings" in client.get("/homes").text
+    assert "Run saved listings" in client.get("/settings/homes/buy_box").text
     ran = []
 
     def fake(command, **_):
@@ -161,7 +161,7 @@ def test_a_private_lease_feed_can_run_and_no_page_names_a_variable(tmp_path, mon
     for name in ("RENTCAST_API_KEY", "SCOUT_CARS_FEED"):
         monkeypatch.delenv(name, raising=False)
     client = create_app(tmp_path / "output", inbox=tmp_path / "inbox" / "homes").test_client()
-    for address in ("/cars", "/homes"):
+    for address in ("/cars", "/settings/cars", "/homes", "/settings/homes/buy_box"):
         page = client.get(address).text
         assert "RENTCAST" not in page and "SCOUT_" not in page and "How to connect one" in page
     assert client.get("/help/cars").status_code == 200
@@ -170,7 +170,7 @@ def test_a_private_lease_feed_can_run_and_no_page_names_a_variable(tmp_path, mon
     feed = tmp_path / "inbox" / "cars" / "lease_feed.json"
     feed.parent.mkdir(parents=True)
     feed.write_text("{}")
-    assert "Ready: your private feed" in client.get("/cars").text
+    assert "Update now" in client.get("/cars").text
     ran = []
 
     def fake(command, **_):

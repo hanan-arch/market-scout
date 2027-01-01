@@ -103,6 +103,12 @@ def by_line(rows):
     return [line for _, line in sorted(lines.items()) if any(line["yearly"].values())]
 
 
+def verdict_rule():
+    """The two shares of asking price behind the verdicts, read from the file dbt reads them from."""
+    rule = settings.read(settings.ROOT / "dbt" / "dbt_project.yml")["vars"]
+    return {"pursue": rule["pursue_ratio"], "low_offer": rule["low_offer_ratio"]}
+
+
 def building_facts(con, said_file):
     """What the summary needs beyond the prices: size and age, last sale, condition, and the listing's words."""
     facts = {}
@@ -167,6 +173,7 @@ def write(ctx):
                                   cases=cases, statement=statement, story=story, rules=rules, facts=facts,
                                   new=sum(d["is_new"] for d in deals), gaps=ctx["gaps"], box=ctx["box"],
                                   run_date=deals[0]["run_date"], rate=deals[0]["current_rate"],
+                                  **verdict_rule(),
                                   sample_rates=estimated, sample=ctx["sample"])
     (ctx["output"] / "homes_top.json").write_text(json.dumps(listed), encoding="utf-8")
     everything = [building(d) for d in deals]

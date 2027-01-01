@@ -26,10 +26,16 @@
 </form>
 {% endmacro %}
 
-{% macro status(card) %}
-{% if card.saved %}<span class="pill good">Ready: your {{ "saved listings" if card.key == "homes" else "private feed" }}</span>
-{% elif card.ready %}<span class="pill good">Ready for real data</span>
-{% else %}<span class="pill warn">{{ "No listings yet" if card.key == "homes" else "No live feed" }}</span>{% endif %}
+{% macro demo(card) %}
+<details class="fold"><summary>Demo and exports <span>sample data, email preview, full page</span></summary>
+<div>
+  {{ setup(card) }}
+  {{ runs(card, settings=false) }}
+  {% for data, label, report in [("real", "Your report", card.real), ("sample", "Sample report", card.sample)] %}{% if report %}
+  <p class="small"><b>{{ label }}:</b> <a href="{{ url_for('tool', project=card.key, data=data) }}">open</a>{% if report.message %} &middot; <a href="{{ report.message }}" target="_blank" rel="noopener noreferrer">email preview</a>{% endif %} &middot; <a href="{{ report.url }}" target="_blank" rel="noopener noreferrer">full page</a></p>
+  {% endif %}{% endfor %}
+</div>
+</details>
 {% endmacro %}
 
 {% macro setup(card) %}

@@ -4,16 +4,17 @@
 {% block section %}{{ "settings-" ~ only if only else "settings" }}{% endblock %}
 {% block page %}
 <h1>{{ cards[0].title ~ " settings" if only else "Settings" }}</h1>
-<p class="mute">{{ "What this group looks for" if only else "What each tool looks for" }}. Keys stay in .env and are never shown here.</p>
+<p class="mute">{{ "What this group looks for" if only else "What each tool looks for" }}.</p>
 {% for card in cards %}
 <section class="card box">
   {% if not only %}<h2>{{ card.title }}</h2>{% endif %}
-  <p class="mute">{{ card.asks }}</p>
+  {% if not only %}<p class="mute">{{ card.asks }}</p>{% endif %}
   {% for config in card.configs %}
   <div class="row"><b>{{ config.label }}</b><a class="button" href="{{ url_for('edit', project=card.key, name=config.file) }}" aria-label="Change settings for {{ config.label if card.key == 'cars' else card.title }}">Change settings</a></div>
   {% endfor %}
   {% if card.key == "cars" %}{{ parts.add_car() }}{% endif %}
   {% if card.key == "rates" %}<div class="row"><b>Your loan</b><a class="button" href="{{ url_for('my_loan') }}">Date and amount</a></div>{% endif %}
 </section>
+{% if only %}{{ parts.demo(card) }}{% endif %}
 {% endfor %}
 {% endblock %}

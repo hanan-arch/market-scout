@@ -1,4 +1,5 @@
 {% extends "web/layout.html" %}
+{% import "web/parts.html" as parts %}
 {% block title %}{{ heading }} settings{% endblock %}
 {% block section %}settings-{{ key }}{% endblock %}
 {% block page %}
@@ -18,4 +19,5 @@
 {% endfor %}
 <div class="save"><button class="main">Save settings</button>{% if key != "homes" %}<a href="{{ url_for('project_settings', project=key) }}">Back to {{ project.title | lower }} settings</a>{% endif %}</div>
 </form>
+{{ parts.demo(card) }}
 {% endblock %}

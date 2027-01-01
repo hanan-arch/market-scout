@@ -163,7 +163,7 @@ def create_app(output="output", configs=settings.CONFIGS, decided_file=DECIDED, 
                 return redirect(url_for("edit", project=project, name=name))
         heading = values.get("name", PROJECTS[project]["title"])
         return render_template("web/settings.html", key=project, project=PROJECTS[project], sections=sections,
-                               shown=shown, errors=errors, heading=heading), 422 if errors else 200
+                               shown=shown, errors=errors, heading=heading, card=card(project)), 422 if errors else 200
 
     @app.post("/cars/new")
     def add_car():

@@ -10,6 +10,16 @@
 {% for gap in gaps %}
 <p class="note"><b>Missing.</b> {{ gap }}</p>
 {% endfor %}
+{% if loan and not mortgage %}
+<p class="note"><b>Your loan.</b> Week ending {{ loan.week.strftime("%B %d, %Y") }}: {{ "%.2f" | format(loan.rate) }}%. Today: {{ "%.2f" | format(loan.now) }}%. That is {{ points(loan.change) }}{{ " points" if loan.change else "" }}, or {{ loan.dollars | money(signed=True) }} a month on a {{ loan.amount | money }} 30-year loan.</p>
+{% endif %}
+{% if mortgage %}
+<div class="stats">
+<div><span>Your payment a month{% if mortgage.estimated %} (estimated: add your rate){% endif %}</span><b>{{ mortgage.payment | money }}</b><span>{{ mortgage.amount | money }} at {{ "%.2f" | format(mortgage.rate) }}%, {{ mortgage.years }} years</span></div>
+<div><span>Still owed (estimated)</span><b>{{ mortgage.balance | money }}</b><span>after {{ mortgage.paid }} payments</span></div>
+<div><span>If you refinanced today</span><b>{{ mortgage.refinanced | money }}</b><span>{{ mortgage.difference | money(signed=True) }} a month at {{ "%.2f" | format(mortgage.now) }}%, before closing costs</span></div>
+</div>
+{% endif %}
 <div class="stats">
 {% for row in latest %}
 <div><span>{{ names[row.series] }}</span><b>{{ "%.2f" | format(row.rate_pct) }}%</b><span>{{ changes(row) }}</span></div>
@@ -47,16 +57,6 @@
 </svg>
 <p class="small mute reading" aria-live="polite" style="margin:4px 8px 6px;text-align:center">Move over the chart, or use the arrow keys, to read any week.</p></div>
 {% endfor %}
-{% if loan %}
-<p class="note"><b>Your loan.</b> Week ending {{ loan.week.strftime("%B %d, %Y") }}: {{ "%.2f" | format(loan.rate) }}%. Today: {{ "%.2f" | format(loan.now) }}%. That is {{ points(loan.change) }}{{ " points" if loan.change else "" }}, or {{ loan.dollars | money(signed=True) }} a month on a {{ loan.amount | money }} 30-year loan.</p>
-{% endif %}
-{% if mortgage %}
-<div class="stats">
-<div><span>Your payment a month</span><b>{{ mortgage.payment | money }}</b><span>{{ mortgage.amount | money }} at {{ "%.2f" | format(mortgage.rate) }}%, {{ mortgage.years }} years</span></div>
-<div><span>Still owed, about</span><b>{{ mortgage.balance | money }}</b><span>after {{ mortgage.paid }} payments</span></div>
-<div><span>If you refinanced today</span><b>{{ mortgage.refinanced | money }}</b><span>{{ mortgage.difference | money(signed=True) }} a month at {{ "%.2f" | format(mortgage.now) }}%, before closing costs</span></div>
-</div>
-{% endif %}
 <script>
 document.querySelectorAll(".chart").forEach(box => {
   const svg = box.querySelector("svg"), guide = box.querySelector(".guide"), out = box.querySelector(".reading");

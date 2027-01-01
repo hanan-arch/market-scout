@@ -105,7 +105,7 @@ def your_mortgage(details, day, weeks, today):
     refinanced = monthly(balance, now, left / 12)
     return {"amount": amount, "rate": rate, "survey_rate": then, "years": years, "payment": payment,
             "balance": balance, "now": now, "refinanced": refinanced, "difference": refinanced - payment,
-            "paid": paid}
+            "paid": paid, "estimated": not details.get("rate")}
 
 
 def indicators(rows):
