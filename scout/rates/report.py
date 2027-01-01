@@ -50,8 +50,8 @@ def chart_ranges(every_week, default_weeks, loan_week=None):
         history = [row for row in every_week if row[0] > every_week[-1][0] - timedelta(weeks=weeks)]
         if ranges and len(ranges[-1]["hover"]) == len(history):
             continue
-        ranges.append(chart(history, loan_week) | {"default": weeks == default_weeks,
-                                                   "name": f"{round(weeks / 52)} years"})
+        name = f"{weeks // 52} years" if weeks % 52 == 0 else f"{weeks} weeks"
+        ranges.append(chart(history, loan_week) | {"default": weeks == default_weeks, "name": name})
     return ranges
 
 

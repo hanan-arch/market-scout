@@ -2,12 +2,14 @@
 
 The page holds everything. The message holds the same deals, shorter, for email or Slack.
 """
+import csv
 import json
 
 from scout.core import report, settings, warehouse
 from scout.core.message import Card, Check, Message, Section, check_lines
 from scout.core.report import money, percent
 from scout.homes import story
+from scout.homes.listing import property_key
 
 DEALS = 10              # with the full analysis
 CARDS = 5               # shown in detail in the message, the rest as one line each
@@ -101,6 +103,24 @@ def by_line(rows):
     return [line for _, line in sorted(lines.items()) if any(line["yearly"].values())]
 
 
+def building_facts(con, said_file):
+    """What the summary needs beyond the prices: size and age, last sale, condition, and the listing's words."""
+    facts = {}
+    for row in warehouse.fetch_dicts(con, "select property_key, beds, year_built from int_homes__current_listings"):
+        facts[row["property_key"]] = row
+    for row in warehouse.fetch_dicts(con, "select property_key, bought_on, bought_price from raw.public_records"):
+        facts.setdefault(row["property_key"], {}).update(row)
+    conditions = "select property_key, note from raw.hand_checks where check_name = 'Condition'"
+    for row in warehouse.fetch_dicts(con, conditions):
+        facts.setdefault(row["property_key"], {})["condition"] = row["note"]
+    if said_file.exists():
+        with open(said_file, encoding="utf-8", newline="") as file:
+            for row in csv.DictReader(file):
+                key = property_key(row["address"], row["city"])
+                facts.setdefault(key, {}).update(says_tenants=row["says_tenants"], says_work=row["says_work"])
+    return facts
+
+
 def building(d):
     """One row of the All buildings page. A building with no price at all has no return to show."""
     priced = d["max_offer"] > 0
@@ -132,6 +152,7 @@ def write(ctx):
         cases = group(warehouse.fetch_dicts(con, "select * from homes_cases order by price_name desc, position"))
         statement = {key: by_line(rows) for key, rows in group(warehouse.fetch_dicts(
             con, "select * from homes_statement order by property_key, position, price_name")).items()}
+        facts = building_facts(con, ctx["hand_checked"].with_name("said.csv"))
         estimated = con.execute("select bool_or(loaded_from = 'sample') from rates_weekly").fetchone()[0]
     counts = {v: sum(d["verdict"] == v and not d["decision"] for d in deals) for v in TONES}
     ctx["message"] = build_message(ctx, deals, checks, changes, counts)
@@ -143,7 +164,7 @@ def write(ctx):
                                   top=top, decided=[d for d in deals if d["decision"]],
                                   changes=changes, counts=counts, total=len(deals),
                                   headline=headline(counts), checks=checks,
-                                  cases=cases, statement=statement, story=story, rules=rules,
+                                  cases=cases, statement=statement, story=story, rules=rules, facts=facts,
                                   new=sum(d["is_new"] for d in deals), gaps=ctx["gaps"], box=ctx["box"],
                                   run_date=deals[0]["run_date"], rate=deals[0]["current_rate"],
                                   sample_rates=estimated, sample=ctx["sample"])

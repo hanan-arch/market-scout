@@ -45,6 +45,7 @@
 <details class="memo" id="deal-{{ d.deal_rank }}">
 <summary><b>{{ d.deal_rank }}. {{ d.address }}, {{ d.city }}</b><span class="pill {{ d.verdict }}">{{ d.verdict }}</span>
 <span class="small mute">{{ d.checks_passed }} of {{ checks[d.property_key] | length }} checks passed, confidence in the data: {{ d.confidence }}</span></summary>
+<p class="deal-summary">{{ story.summary(d, facts.get(d.property_key, {})) }}</p>
 <div class="prices"><div>Asking<b>{{ d.asking_price | money }}</b></div><div>Our max<b>{{ d.max_offer | money }}</b></div><div>Open at<b>{{ d.opening_offer | money }}</b></div></div>
 {% if story.upside_warning(d) %}<p class="note"><b>{{ story.upside_warning(d) }}.</b> No rent is posted, and our max counts on raising it. Ask for the rent roll first.</p>{% endif %}
 {% if d.verdict != d.verdict_on_numbers %}<p class="note">On the numbers alone this is "{{ d.verdict_on_numbers }}". A failed check holds it at "{{ d.verdict }}".</p>{% endif %}

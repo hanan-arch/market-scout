@@ -15,15 +15,25 @@
 <div class="tabs">
 {% set here = self.section() %}
 {% if platform | default(false) %}
-{% for key, href, label in [("home", "/", "Overview"), ("homes", "/homes", "Real estate"), ("buildings", "/buildings", "All buildings"), ("cars", "/cars", "Car leases"), ("rates", "/rates", "Mortgage rates"), ("decisions", "/decisions", "Decisions"), ("settings", "/settings", "Settings")] %}
-<a href="{{ href }}"{% if here == key %} aria-current="page"{% endif %}>{{ label }}</a>
-{% endfor %}
+{% set menu = [
+  ("", [("home", "/", "Overview")]),
+  ("Real estate", [("homes", "/homes", "Real estate"), ("buildings", "/buildings", "All buildings"), ("decisions", "/decisions", "Decisions")]),
+  ("Cars", [("cars", "/cars", "Car leases")]),
+  ("Money", [("rates", "/rates", "Mortgage rates")]),
+  ("Setup", [("settings", "/settings", "Settings")])] %}
 {% else %}
 <a href="/" id="overview" hidden>Overview</a>
-{% for key, href, label in [("homes", "homes_brief.html", "Real estate"), ("cars", "cars_alert.html", "Car leases"), ("rates", "rates.html", "Mortgage rates")] %}
+{% set menu = [
+  ("Real estate", [("homes", "homes_brief.html", "Real estate")]),
+  ("Cars", [("cars", "cars_alert.html", "Car leases")]),
+  ("Money", [("rates", "rates.html", "Mortgage rates")])] %}
+{% endif %}
+{% for group, links in menu %}
+{% if group %}<span class="group">{{ group }}</span>{% endif %}
+{% for key, href, label in links %}
 <a href="{{ href }}"{% if here == key %} aria-current="page"{% endif %}>{{ label }}</a>
 {% endfor %}
-{% endif %}
+{% endfor %}
 </div>
 </nav></header>
 <main>

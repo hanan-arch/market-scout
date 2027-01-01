@@ -22,6 +22,32 @@ def per_month(amount):
     return f"{money(abs(amount))} a month"
 
 
+def summary(d, facts):
+    """The deal in a few sentences. What we do not know is said, never guessed."""
+    built = f" built in {facts['year_built']}" if facts.get("year_built") else ""
+    beds = f", {facts['beds']} bedrooms" if facts.get("beds") else ""
+    listed = f", on the market {d['days_listed']} days" if d["days_listed"] is not None else ""
+    cut = f", price cut {percent(d['price_cut_pct'])}" if d["price_cut_pct"] > 0 else ""
+    text = [f"{d['units']}-unit building{built}{beds}{listed}{cut}."]
+    condition = (facts.get("condition") or "").split(":")[0].strip().lower()
+    text.append(f"Photos: {condition}." if condition else "Condition not checked.")
+    if facts.get("says_work"):
+        text.append(f'On the work, the listing says: "{facts["says_work"]}"')
+    if facts.get("bought_on"):
+        price = f" for {money(facts['bought_price'])}" if facts.get("bought_price") else ", price not on record"
+        text.append(f"Last sold {facts['bought_on']:%B %Y}{price}.")
+    else:
+        text.append("Last sale date and price: not known.")
+    rent = money(d["current_rent"])
+    text.append(f"No rent is posted, so we assume {rent} a month." if d["rent_is_assumed"]
+                else f"Rent today is {rent} a month.")
+    if facts.get("says_tenants"):
+        text.append(f'On tenants, the listing says: "{facts["says_tenants"]}"')
+    else:
+        text.append("Vacancy: not known.")
+    return " ".join(text)
+
+
 def speaks_for(d):
     points = []
     if d["cash_flow_at_ask"] > 0:

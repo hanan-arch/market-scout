@@ -22,7 +22,7 @@
 {% endfor %}
 </ul>
 </details>
-<div class="head"><h2>30-year rate</h2>
+<div class="head"><h2 id="range">30-year rate, last {{ charts | selectattr("default") | map(attribute="name") | first }}</h2>
 {% if charts | length > 1 %}<div class="switch" role="group" aria-label="How far back">
 {% for chart in charts %}<button type="button" data-range="{{ loop.index0 }}" aria-pressed="{{ 'true' if chart.default else 'false' }}">{{ chart.name }}</button>{% endfor %}
 </div>{% endif %}
@@ -84,6 +84,7 @@ document.querySelectorAll(".chart").forEach(box => {
 const ranges = document.querySelectorAll("[data-range]");
 ranges.forEach(button => button.addEventListener("click", () => {
   ranges.forEach(other => other.setAttribute("aria-pressed", other === button));
+  document.getElementById("range").textContent = "30-year rate, last " + button.textContent;
   document.querySelectorAll(".chart").forEach((box, i) => box.hidden = i !== Number(button.dataset.range));
 }));
 </script>
