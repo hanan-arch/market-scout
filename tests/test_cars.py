@@ -62,7 +62,7 @@ def test_coverage_gaps_are_reported(posts, expected):
 
 
 def test_switching_car_drops_the_old_exclusions():
-    wanted = load("configs/cars/gle_450.yml", make="BMW", model="X5", max_monthly=800, regions=None)
+    wanted = load("configs/cars/examples/gle_450.yml", make="BMW", model="X5", max_monthly=800, regions=None)
     assert (wanted.name, wanted.exclude, wanted.max_monthly) == ("BMW X5", [], 800)
 
 
@@ -155,7 +155,7 @@ def test_report_shows_every_kind_of_post_and_a_second_run_does_not_repeat_the_al
         ("vague", 20, "GLE 450 question", "$600/mo, fair?")])
 
     def run(minutes_later):
-        return flow.run("configs/cars/gle_450.yml", source, tmp_path / "out", now=NOW + timedelta(minutes=minutes_later))
+        return flow.run("configs/cars/examples/gle_450.yml", source, tmp_path / "out", now=NOW + timedelta(minutes=minutes_later))
 
     first = run(0)
     page = (tmp_path / "out" / "cars_alert.html").read_text(encoding="utf-8")
@@ -178,13 +178,13 @@ def test_report_shows_every_kind_of_post_and_a_second_run_does_not_repeat_the_al
 def test_every_deal_is_listed_because_a_deal_is_only_shown_once(tmp_path):
     body = "<br>".join(f"GLE 450 MSRP $84,500 24/10k ${600 + n}/mo $3,000 DAS" for n in range(7))
     source = write_feed(tmp_path / "feed.rss", [("old", 100, "Chat", "hi"), ("p1", 5, "Inventory", body)])
-    flow.run("configs/cars/gle_450.yml", source, tmp_path / "out", now=NOW)
+    flow.run("configs/cars/examples/gle_450.yml", source, tmp_path / "out", now=NOW)
     assert (tmp_path / "out" / "cars_alert.html").read_text(encoding="utf-8").count("forum.example.com/p1") == 7
 
 
 def test_a_gap_is_sent_even_without_a_deal(tmp_path):
     source = write_feed(tmp_path / "feed.rss", [("p1", 5, "Chat", "hi")])
-    message = flow.run("configs/cars/gle_450.yml", source, tmp_path / "out", now=NOW)["message"]
+    message = flow.run("configs/cars/examples/gle_450.yml", source, tmp_path / "out", now=NOW)["message"]
     assert message.subject == "Mercedes GLE 450: some posts were not seen"
     assert "not in the feed" in message.sections[0].rows[0][0]
 
@@ -219,7 +219,7 @@ def test_a_deal_is_kept_until_its_message_is_sent(breaks, tmp_path, monkeypatch)
 
     def run(posts, now):
         source = write_feed(tmp_path / "feed.rss", posts)
-        ctx = flow.run("configs/cars/gle_450.yml", source, tmp_path / "out", now=now)
+        ctx = flow.run("configs/cars/examples/gle_450.yml", source, tmp_path / "out", now=now)
         notify.send("slack", ctx)
         return ctx
 
@@ -247,7 +247,7 @@ OLD, CHAT = ("old", 100, "Chat", "hi"), ("chat", 0, "Chat", "hi")
 def run_at(hours, posts, tmp_path, send=True):
     """One run, some hours after NOW. The minutes in posts still count back from NOW."""
     source = write_feed(tmp_path / "feed.rss", posts)
-    ctx = flow.run("configs/cars/gle_450.yml", source, tmp_path / "out", now=NOW + timedelta(hours=hours))
+    ctx = flow.run("configs/cars/examples/gle_450.yml", source, tmp_path / "out", now=NOW + timedelta(hours=hours))
     if send:
         notify.send(None, ctx)
     return ctx
@@ -282,11 +282,11 @@ def test_only_what_was_really_read_counts_as_read(tmp_path):
 def test_each_car_remembers_its_own_place(tmp_path):
     run_at(0, [OLD, CHAT], tmp_path)
     source = write_feed(tmp_path / "feed.rss", [OLD, CHAT])
-    other = flow.run("configs/cars/bmw_x5.yml", source, tmp_path / "out", now=NOW + timedelta(hours=8))
+    other = flow.run("configs/cars/examples/bmw_x5.yml", source, tmp_path / "out", now=NOW + timedelta(hours=8))
     assert other["start"] == NOW + timedelta(hours=8, minutes=-75)
 
 
-BOTH = load("configs/cars/gle_450.yml")
+BOTH = load("configs/cars/examples/gle_450.yml")
 
 
 def private_file(tmp_path, **parts):
@@ -303,7 +303,7 @@ def offer(**changes):
 
 
 def private_run(tmp_path, now=NOW, **parts):
-    return flow.run("configs/cars/gle_450.yml", private_file(tmp_path, **parts), tmp_path / "out", now=now)
+    return flow.run("configs/cars/examples/gle_450.yml", private_file(tmp_path, **parts), tmp_path / "out", now=now)
 
 
 def test_private_feed_posts_offers_and_notes(tmp_path):
@@ -334,7 +334,7 @@ def test_private_feed_gaps_are_reported(tmp_path):
 def test_a_broken_private_feed_says_so(tmp_path):
     (tmp_path / "bad.json").write_text("{}", encoding="utf-8")
     with pytest.raises(SetupError, match="is not a private feed"):
-        flow.run("configs/cars/gle_450.yml", str(tmp_path / "bad.json"), tmp_path / "out", now=NOW)
+        flow.run("configs/cars/examples/gle_450.yml", str(tmp_path / "bad.json"), tmp_path / "out", now=NOW)
 
 
 def test_an_edited_price_is_a_new_deal_and_the_same_price_is_not(tmp_path):

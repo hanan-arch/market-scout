@@ -17,10 +17,12 @@
 {% endmacro %}
 
 {% macro add_car() %}
+<h3>Watch another car</h3>
+<p class="small mute">Type the make and model, then set your limits. Each car is searched and reported on its own.</p>
 <form class="row" method="post" action="{{ url_for('add_car') }}">
   <div style="flex:1 1 140px"><label for="make">Make</label><input id="make" name="make" required></div>
   <div style="flex:1 1 140px"><label for="model">Model</label><input id="model" name="model" required></div>
-  <button style="align-self:flex-end">Add a car</button>
+  <button style="align-self:flex-end">Add this car</button>
 </form>
 {% endmacro %}
 

@@ -47,8 +47,8 @@ def test_saving_without_changes_keeps_every_setting(web, configs):
 
 
 def test_changing_the_car_is_saved(web, configs):
-    path = configs / "cars" / "gle_450.yml"
-    web.post("/settings/cars/gle_450", data={**filled_in(web, "/settings/cars/gle_450"), "make": "Audi", "model": "Q7", "regions": "NJ, NY"},
+    path = configs / "cars" / "gle_350.yml"
+    web.post("/settings/cars/gle_350", data={**filled_in(web, "/settings/cars/gle_350"), "make": "Audi", "model": "Q7", "regions": "NJ, NY"},
              headers=HERE)
     saved = settings.read(path)
     assert (saved["name"], saved["regions"]) == ("Audi Q7", ["NJ", "NY"])

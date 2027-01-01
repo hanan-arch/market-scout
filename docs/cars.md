@@ -5,8 +5,9 @@ You say which car and what budget. It reads a forum feed and speaks up when some
 For a new search only a config file changes: "Add a car" on the settings page writes one. Nothing in the code is tied
 to one model.
 
-A plain `python -m scout cars` searches for the Mercedes GLE 350. The GLE 450 search is a second config:
-`--config configs/cars/gle_450.yml`.
+A plain `python -m scout cars` searches for the Mercedes GLE 350. Other cars you add sit next to it in `configs/cars/`,
+and `configs/cars/examples/` holds two more to copy. The GLE 450 search is a second config:
+`--config configs/cars/examples/gle_450.yml`.
 
 ```yaml
 name: BMW X5
@@ -24,7 +25,7 @@ allow_demo: false
 ```
 python -m scout cars --sample                                 # invented posts, no setup
 python -m scout cars --feed posts.rss                         # a feed you saved, or an https address
-python -m scout cars --config configs/cars/bmw_x5.yml         # feed address from SCOUT_CARS_FEED in .env
+python -m scout cars --config configs/cars/examples/bmw_x5.yml         # feed address from SCOUT_CARS_FEED in .env
 ```
 
 ## Which feed?

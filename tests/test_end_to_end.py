@@ -27,6 +27,6 @@ def test_demo_builds_every_report_and_the_agent_remembers(tmp_path, monkeypatch)
     assert "Nothing new" in (out / "cars_alert.html").read_text()
 
     # The second car still has its own deals in the same posts.
-    main(["--output", str(out), "cars", "--config", "configs/cars/gle_450.yml", "--feed", SAMPLE_FEED,
+    main(["--output", str(out), "cars", "--config", "configs/cars/examples/gle_450.yml", "--feed", SAMPLE_FEED,
           "--now", SAMPLE_NOW])
     assert "4 new Mercedes GLE 450 deals" in (out / "cars_alert.html").read_text()

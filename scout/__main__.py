@@ -4,7 +4,7 @@
   python -m scout homes                                  real listings (needs RENTCAST_API_KEY)
   python -m scout homes --input inbox/homes              listings you saved yourself
   python -m scout cars --feed posts.rss                  a forum feed, as a file or an https address
-  python -m scout cars --config configs/cars/bmw_x5.yml  a different car
+  python -m scout cars --config configs/cars/examples/bmw_x5.yml  a different car
   python -m scout web                                    change the settings in a browser
   python -m scout demo                                   everything, offline, on invented data
 
